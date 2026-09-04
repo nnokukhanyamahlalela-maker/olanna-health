@@ -114,9 +114,20 @@ export const secureStorage = {
   async getUserProfile(): Promise<any | null> {
     try {
       const data = await secureGet("user_profile");
-      return data ? JSON.parse(data) : null;
+      if (data) return JSON.parse(data);
+      const fallbackData = await AsyncStorage.getItem(
+        SECURE_PREFIX + "user_profile"
+      );
+      return fallbackData ? JSON.parse(fallbackData) : null;
     } catch {
-      return null;
+      try {
+        const fallbackData = await AsyncStorage.getItem(
+          SECURE_PREFIX + "user_profile"
+        );
+        return fallbackData ? JSON.parse(fallbackData) : null;
+      } catch {
+        return null;
+      }
     }
   },
 
@@ -134,9 +145,20 @@ export const secureStorage = {
   async getCycleData(): Promise<any | null> {
     try {
       const data = await secureGet("cycle_data");
-      return data ? JSON.parse(data) : null;
+      if (data) return JSON.parse(data);
+      const fallbackData = await AsyncStorage.getItem(
+        SECURE_PREFIX + "cycle_data"
+      );
+      return fallbackData ? JSON.parse(fallbackData) : null;
     } catch {
-      return null;
+      try {
+        const fallbackData = await AsyncStorage.getItem(
+          SECURE_PREFIX + "cycle_data"
+        );
+        return fallbackData ? JSON.parse(fallbackData) : null;
+      } catch {
+        return null;
+      }
     }
   },
 

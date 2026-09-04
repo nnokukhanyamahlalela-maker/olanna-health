@@ -7,7 +7,6 @@ import {
   Dimensions,
   ScrollView,
 } from "react-native";
-import { BlurView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, CommonActions } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -40,14 +39,14 @@ const SHEET_SPECS = {
 };
 
 const LIGHT_GLASS = {
-  background: "rgba(255,255,255,0.55)",
-  border: "rgba(255,255,255,0.45)",
+  background: "#FFF4E6",
+  border: "#D7CBE3",
   blurIntensity: 24,
 };
 
 const DARK_GLASS = {
-  background: "rgba(25,14,28,0.55)",
-  border: "rgba(255,255,255,0.12)",
+  background: "#172A46",
+  border: "#314362",
   blurIntensity: 26,
 };
 
@@ -122,7 +121,7 @@ export default function CheckInSheet() {
   const renderSheetContent = () => (
     <View style={styles.sheetContent}>
       <View style={styles.handleContainer}>
-        <View style={[styles.handle, { backgroundColor: isDark ? "rgba(245,242,244,0.25)" : "rgba(255,255,255,0.45)" }]} />
+        <View style={[styles.handle, { backgroundColor: isDark ? "#52617A" : "#D7CBE3" }]} />
       </View>
 
       <View style={styles.header}>
@@ -219,34 +218,18 @@ export default function CheckInSheet() {
         exiting={SlideOutDown.duration(200)}
         style={[styles.sheetContainer, { paddingBottom: insets.bottom + Spacing.lg }]}
       >
-        {Platform.OS === "ios" ? (
-          <BlurView
-            intensity={glassStyle.blurIntensity}
-            tint={isDark ? "dark" : "light"}
-            style={[
-              styles.sheet,
-              {
-                backgroundColor: glassStyle.background,
-                borderColor: glassStyle.border,
-              },
-            ]}
-          >
-            {renderSheetContent()}
-          </BlurView>
-        ) : (
-          <View
-            style={[
-              styles.sheet,
-              styles.androidSheet,
-              {
-                backgroundColor: isDark ? "rgba(35,24,38,0.98)" : "rgba(255,255,255,0.98)",
-                borderColor: glassStyle.border,
-              },
-            ]}
-          >
-            {renderSheetContent()}
-          </View>
-        )}
+        <View
+          style={[
+            styles.sheet,
+            styles.androidSheet,
+            {
+              backgroundColor: glassStyle.background,
+              borderColor: glassStyle.border,
+            },
+          ]}
+        >
+          {renderSheetContent()}
+        </View>
       </Animated.View>
     </View>
   );
@@ -258,7 +241,7 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: BACKDROP_COLOR,
   },
   backdropPressable: {
@@ -337,6 +320,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     height: 52,
+    paddingHorizontal: Spacing.lg,
     backgroundColor: ACCENT_COLOR,
     borderRadius: 999,
     shadowColor: ACCENT_COLOR,

@@ -9,7 +9,6 @@ import {
   Text,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
@@ -107,7 +106,6 @@ function ArticleRow({
 
 export default function LearnScreen() {
   const insets = useSafeAreaInsets();
-  const tabBarHeight = useBottomTabBarHeight();
   const navigation = useNavigation<NavigationProp>();
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -153,7 +151,7 @@ export default function LearnScreen() {
         keyExtractor={(item) => item.id}
         contentContainerStyle={[
           styles.listContent,
-          { paddingTop: insets.top + 20, paddingBottom: tabBarHeight + 24 },
+          { paddingTop: insets.top + 20, paddingBottom: insets.bottom + 24 },
         ]}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
@@ -161,7 +159,6 @@ export default function LearnScreen() {
             {/* Title */}
             <View style={styles.titleRow}>
               <Text style={styles.pageTitle}>Learn</Text>
-              <Text style={styles.pageSubtitle}>Grounded in real research</Text>
             </View>
 
             {/* Search bar */}

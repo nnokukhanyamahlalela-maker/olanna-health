@@ -1,7 +1,8 @@
-import { Text, type TextProps } from "react-native";
+import { StyleSheet, Text, type TextProps } from "react-native";
 
 import { useTheme } from "@/hooks/useTheme";
 import { Typography } from "@/constants/theme";
+import { useIsOnNavySurface } from "@/contexts/SurfaceToneContext";
 
 export type ThemedTextProps = TextProps & {
   lightColor?: string;
@@ -17,6 +18,7 @@ export function ThemedText({
   ...rest
 }: ThemedTextProps) {
   const { theme, isDark } = useTheme();
+  const isOnNavy = useIsOnNavySurface();
 
   const getColor = () => {
     if (isDark && darkColor) {
@@ -57,7 +59,26 @@ export function ThemedText({
     }
   };
 
+  const getNavyColor = () => {
+    const explicitColor = StyleSheet.flatten(style)?.color;
+    if (!explicitColor || explicitColor === theme.text) {
+      return theme.textOnNavy;
+    }
+    if (explicitColor === theme.textSecondary) {
+      return theme.textSecondaryOnNavy;
+    }
+    return explicitColor;
+  };
+
   return (
-    <Text style={[{ color: getColor() }, getTypeStyle(), style]} {...rest} />
+    <Text
+      style={[
+        { color: getColor() },
+        getTypeStyle(),
+        style,
+        isOnNavy ? { color: getNavyColor() } : null,
+      ]}
+      {...rest}
+    />
   );
 }

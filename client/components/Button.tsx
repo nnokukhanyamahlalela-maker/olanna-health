@@ -76,6 +76,9 @@ export function Button({
     >
       <ThemedText
         type="body"
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.85}
         style={[styles.buttonText, { color: theme.buttonText }]}
       >
         {children}
@@ -98,5 +101,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     textTransform: "uppercase",
     fontSize: 14,
+    flexShrink: 1,
   },
 });

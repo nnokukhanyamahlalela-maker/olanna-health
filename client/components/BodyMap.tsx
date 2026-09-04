@@ -312,7 +312,7 @@ export function BodyMap({ painPoints, onAddPainPoint, onRemovePainPoint, date }:
           </View>
         ) : (
           <ThemedText type="caption" style={{ color: theme.textSecondary, textAlign: 'center', lineHeight: 20 }}>
-            Your body has opinions — tap a spot to start listening
+            Your body has opinions. Tap a spot to start listening
           </ThemedText>
         )}
       </View>

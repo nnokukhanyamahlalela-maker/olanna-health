@@ -14,6 +14,7 @@
 import React from "react";
 import { View, StyleSheet, ViewStyle, StyleProp } from "react-native";
 import { useTheme } from "@/components/ThemeProvider";
+import { NavySurfaceProvider } from "@/contexts/SurfaceToneContext";
 
 interface GlassSurfaceProps {
   children:     React.ReactNode;
@@ -46,17 +47,19 @@ export function GlassSurface({
   const paddingValue = noPadding ? 0 : padding;
 
   return (
-    <View
-      style={[
-        styles.card,
-        { backgroundColor: bg, borderRadius, borderColor },
-        style,
-      ]}
-    >
-      <View style={{ padding: paddingValue, alignSelf: "stretch" }}>
-        {children}
+    <NavySurfaceProvider onNavy={false}>
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: bg, borderRadius, borderColor },
+          style,
+        ]}
+      >
+        <View style={{ padding: paddingValue, alignSelf: "stretch" }}>
+          {children}
+        </View>
       </View>
-    </View>
+    </NavySurfaceProvider>
   );
 }
 

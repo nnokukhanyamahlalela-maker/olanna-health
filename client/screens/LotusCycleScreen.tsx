@@ -4,7 +4,7 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  Dimensions,
+  useWindowDimensions,
   Pressable,
 } from "react-native";
 import Animated, {
@@ -19,6 +19,7 @@ import Svg, { Circle, G, Path } from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
+import { Feather } from "@expo/vector-icons";
 
 import {
   Phase,
@@ -60,17 +61,11 @@ import {
 import { registerPushToken } from "@/lib/notificationService";
 import { countLoggedCycles } from "@/services/cycleCalculator";
 
-const { width: SCREEN_WIDTH } = Dimensions.get("window");
-
 const DEFAULT_CYCLE_LENGTH = 28;
 const DEFAULT_CURRENT_DAY = 1;
 
 // ─── Bento layout metrics ─────────────────────────────────────────────────────
-const TILE_GAP    = 10;
-const CONTENT_W   = SCREEN_WIDTH - 40; // 20 px padding each side
-const WHEEL_TILE_W = Math.floor(CONTENT_W * 0.55);
-const PHASE_TILE_W = CONTENT_W - WHEEL_TILE_W - TILE_GAP;
-const HALF_TILE_W  = Math.floor((CONTENT_W - TILE_GAP) / 2);
+const TILE_GAP = 10;
 
 // ─── Phase dot colors ─────────────────────────────────────────────────────────
 const PHASE_DOT_COLORS: Record<Phase, string> = {
@@ -83,24 +78,14 @@ const PHASE_DOT_COLORS: Record<Phase, string> = {
 
 // ─── Lanna companion messages (phase-keyed) ───────────────────────────────────
 const LANNA_COMPANION_MESSAGES: Record<Phase, string> = {
-  menstrual:  "Low energy is valid right now — your body is doing a lot. Be gentle with yourself today.",
+  menstrual:  "Low energy is valid right now. Your body is doing a lot, so be gentle with yourself today.",
   follicular: "Your energy is quietly rebuilding. A good window to start something new or revisit an idea.",
-  ovulation:  "Peak energy and peak vibes. You might feel extra sharp or social today — lean into it.",
+  ovulation:  "Peak energy and peak vibes. You might feel extra sharp or social today, so lean into it.",
   luteal:     "Things can feel heavier as your cycle winds down. That's hormones, not you.",
-  late:       "You're in the in-between space right now. Rest where you can — your next cycle is close.",
+  late:       "You're in the in-between space right now. Rest where you can because your next cycle is close.",
 };
 
 // ─── Mood display helpers ─────────────────────────────────────────────────────
-const MOOD_EMOJIS: Record<string, string> = {
-  happy:     "😊",
-  calm:      "😌",
-  anxious:   "😰",
-  sad:       "😢",
-  irritable: "😤",
-  energised: "⚡️",
-  tired:     "😴",
-};
-
 // ─── Fertile window ───────────────────────────────────────────────────────────
 function getFertileStatus(
   currentDay: number,
@@ -111,7 +96,7 @@ function getFertileStatus(
   const fertEnd    = ovDay + 1;
 
   if (currentDay >= fertStart && currentDay <= fertEnd) {
-    return { label: "Fertile window", sub: "open now 🌿", accent: "#0F6E56" };
+    return { label: "Fertile window", sub: "open now", accent: "#0F6E56" };
   }
   if (currentDay < fertStart) {
     const d = fertStart - currentDay;
@@ -153,7 +138,8 @@ function CycleWheel({
   currentDay: number;
   size?: number;
 }) {
-  const wheelSize  = sizeProp ?? Math.min(SCREEN_WIDTH - 48, 300);
+  const { width: viewportWidth } = useWindowDimensions();
+  const wheelSize  = sizeProp ?? Math.min(viewportWidth - 48, 300);
   const cx         = wheelSize / 2;
   const cy         = wheelSize / 2;
   const dotRingR   = wheelSize * 0.42;
@@ -458,7 +444,7 @@ function PhaseLegend() {
 }
 
 // ─── Milestone / streak helpers ───────────────────────────────────────────────
-interface MilestoneData { label: string; emoji: string; }
+interface MilestoneData { label: string; }
 
 function calcStreak(logs: DailyLog[]): number {
   if (logs.length === 0) return 0;
@@ -478,21 +464,26 @@ function calcStreak(logs: DailyLog[]): number {
 
 function calcMilestone(logs: DailyLog[], cycleCount: number): MilestoneData | null {
   const uniqueDays = new Set(logs.map((l) => l.date.slice(0, 10))).size;
-  if (cycleCount >= 3)  return { emoji: "🌺", label: "3 cycles logged" };
-  if (cycleCount >= 2)  return { emoji: "💜", label: "2 cycles logged" };
-  if (uniqueDays >= 90) return { emoji: "🌙", label: "90 days of data" };
-  if (uniqueDays >= 60) return { emoji: "💫", label: "60 days of data" };
-  if (cycleCount >= 1)  return { emoji: "✨", label: "1 cycle logged" };
-  if (uniqueDays >= 28) return { emoji: "🌸", label: "28 days tracked" };
-  if (uniqueDays >= 14) return { emoji: "🌿", label: "14 days tracked" };
-  if (uniqueDays >= 7)  return { emoji: "🌱", label: "7 days tracked" };
-  if (uniqueDays >= 1)  return { emoji: "🌱", label: "First log!" };
+  if (cycleCount >= 3)  return { label: "3 cycles logged" };
+  if (cycleCount >= 2)  return { label: "2 cycles logged" };
+  if (uniqueDays >= 90) return { label: "90 days of data" };
+  if (uniqueDays >= 60) return { label: "60 days of data" };
+  if (cycleCount >= 1)  return { label: "1 cycle logged" };
+  if (uniqueDays >= 28) return { label: "28 days tracked" };
+  if (uniqueDays >= 14) return { label: "14 days tracked" };
+  if (uniqueDays >= 7)  return { label: "7 days tracked" };
+  if (uniqueDays >= 1)  return { label: "First log!" };
   return null;
 }
 
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 export function LotusCycleScreen() {
+  const { width: viewportWidth } = useWindowDimensions();
+  const contentWidth = Math.max(280, viewportWidth - 40);
+  const wheelTileWidth = Math.floor(contentWidth * 0.55);
+  const phaseTileWidth = contentWidth - wheelTileWidth - TILE_GAP;
+  const halfTileWidth = Math.floor((contentWidth - TILE_GAP) / 2);
   const insets      = useSafeAreaInsets();
   const tabBarHeight = useBottomTabBarHeight();
   const navigation  = useNavigation();
@@ -613,7 +604,6 @@ export function LotusCycleScreen() {
   // Derived display values
   const todayQuickLog    = getTodayQuickLog(dailyLogs);
   const todayMood        = todayQuickLog.mood;
-  const moodEmoji        = todayMood ? (MOOD_EMOJIS[todayMood] ?? "💭") : null;
   const fertileStatus    = getFertileStatus(clampedDay, cycleLength);
 
   const companionMessage = LANNA_COMPANION_MESSAGES[currentPhase];
@@ -625,7 +615,7 @@ export function LotusCycleScreen() {
           styles.content,
           {
             paddingTop:    insets.top + 16,
-            paddingBottom: tabBarHeight + 24,
+            paddingBottom: insets.bottom + 24,
           },
         ]}
         showsVerticalScrollIndicator={false}
@@ -636,11 +626,10 @@ export function LotusCycleScreen() {
           <View style={styles.headerRight}>
             {streak >= 2 ? (
               <View style={styles.streakBadge}>
-                <Text style={styles.streakText}>🔥 {streak} day streak</Text>
+                <Text style={styles.streakText}>{streak} day streak</Text>
               </View>
             ) : milestone && hasCycleDate ? (
               <View style={styles.milestoneBadge}>
-                <Text style={styles.milestoneEmoji}>{milestone.emoji}</Text>
                 <Text style={styles.milestoneText}>{milestone.label}</Text>
               </View>
             ) : null}
@@ -666,38 +655,39 @@ export function LotusCycleScreen() {
           </View>
         </View>
 
-        {/* ── No cycle date state ────────────────────────────────────── */}
-        {!hasCycleDate ? (
-          <View style={styles.noCycleDateSection}>
-            <LannaMascot phase="follicular" size={120} expression="bright" />
-            <Text style={styles.noCycleDateTitle}>Let's set your cycle</Text>
-            <Text style={styles.noCycleDateBody}>
-              Add the date your last period started so I can track where you are in your cycle.
-            </Text>
+        {/* Keep the grid visible while prompting new users to add their date. */}
+        {!hasCycleDate && (
+          <View style={styles.cycleSetupCard}>
+            <View style={styles.cycleSetupCopy}>
+              <Text style={styles.cycleSetupTitle}>Set your cycle dates</Text>
+              <Text style={styles.cycleSetupBody}>
+                Add your last period date to personalise this grid.
+              </Text>
+            </View>
             <Pressable
               onPress={() => (navigation as any).navigate("EditProfile")}
-              style={({ pressed }) => [styles.noCycleDateBtn, { opacity: pressed ? 0.82 : 1 }]}
+              style={({ pressed }) => [styles.cycleSetupBtn, { opacity: pressed ? 0.82 : 1 }]}
             >
-              <Text style={styles.noCycleDateBtnText}>Set period date →</Text>
+              <Text style={styles.cycleSetupBtnText}>Add date</Text>
             </Pressable>
           </View>
-        ) : (
-          <>
+        )}
+        <>
             {/* ── Bento Row 1: Cycle wheel + Phase info ─────────────── */}
             <View style={styles.bentoRow}>
 
               {/* Wheel tile */}
-              <View style={[styles.wheelTile, { width: WHEEL_TILE_W }]}>
+              <View style={[styles.wheelTile, { width: wheelTileWidth }]}>
                 <CycleWheel
                   cycleLength={cycleLength}
                   periodLength={periodLength}
                   currentDay={clampedDay}
-                  size={WHEEL_TILE_W - 16}
+                  size={wheelTileWidth - 16}
                 />
               </View>
 
               {/* Phase info tile */}
-              <View style={[styles.phaseTile, { width: PHASE_TILE_W }]}>
+              <View style={[styles.phaseTile, { width: phaseTileWidth }]}>
                 <View style={styles.phasePill}>
                   <Text style={styles.phasePillText}>{config.label}</Text>
                 </View>
@@ -725,7 +715,7 @@ export function LotusCycleScreen() {
                 onPress={() => handleQuickLog("mood")}
                 style={({ pressed }) => [
                   styles.halfTile,
-                  { width: HALF_TILE_W, opacity: pressed ? 0.88 : 1 },
+                  { width: halfTileWidth, opacity: pressed ? 0.88 : 1 },
                 ]}
                 accessibilityLabel={todayMood ? `Mood logged: ${todayMood}` : "Log your mood"}
                 accessibilityRole="button"
@@ -735,14 +725,14 @@ export function LotusCycleScreen() {
                 </View>
                 <Text style={styles.halfTileLabel}>Mood</Text>
                 {todayMood ? (
-                  <Text style={styles.halfTileValue}>{todayMood} ✓</Text>
+                  <Text style={styles.halfTileValue}>{todayMood}</Text>
                 ) : (
                   <Text style={styles.halfTilePrompt}>How are you feeling?</Text>
                 )}
               </Pressable>
 
               {/* Fertile window tile */}
-              <View style={[styles.halfTile, { width: HALF_TILE_W }]}>
+              <View style={[styles.halfTile, { width: halfTileWidth }]}>
                 <View style={{ marginBottom: 4 }}>
                   <FertilityTileIcon />
                 </View>
@@ -763,7 +753,7 @@ export function LotusCycleScreen() {
                 style={({ pressed }) => [
                   styles.halfTile,
                   styles.halfTileAccent,
-                  { width: HALF_TILE_W, opacity: pressed ? 0.88 : 1 },
+                  { width: halfTileWidth, opacity: pressed ? 0.88 : 1 },
                 ]}
                 accessibilityLabel="Log today's symptoms"
                 accessibilityRole="button"
@@ -785,7 +775,7 @@ export function LotusCycleScreen() {
                 }}
                 style={({ pressed }) => [
                   styles.halfTile,
-                  { width: HALF_TILE_W, opacity: pressed ? 0.88 : 1 },
+                  { width: halfTileWidth, opacity: pressed ? 0.88 : 1 },
                 ]}
                 accessibilityLabel="Learn about this phase"
                 accessibilityRole="button"
@@ -794,7 +784,7 @@ export function LotusCycleScreen() {
                   <LearnTileIcon />
                 </View>
                 <Text style={styles.halfTileLabel}>Learn</Text>
-                <Text style={styles.halfTilePrompt}>{config.label} phase →</Text>
+                <Text style={styles.halfTilePrompt}>{config.label} phase</Text>
               </Pressable>
             </View>
 
@@ -819,14 +809,13 @@ export function LotusCycleScreen() {
                   <Text style={styles.endoCardTitle}>Track your endo symptoms</Text>
                   <Text style={styles.endoCardSub}>Pain, bleeding, and more · ~2 min</Text>
                 </View>
-                <Text style={styles.endoCardArrow}>→</Text>
+                <Feather name="chevron-right" size={20} color="#D85A30" />
               </Pressable>
             )}
 
             {/* ── Phase legend ───────────────────────────────────────── */}
             <PhaseLegend />
-          </>
-        )}
+        </>
 
         {/* ── Health Summary CTA (always visible) ───────────────────── */}
         <Pressable
@@ -834,12 +823,12 @@ export function LotusCycleScreen() {
           style={({ pressed }) => [styles.summaryCta, { opacity: pressed ? 0.82 : 1 }]}
         >
           <View style={styles.summaryCtaInner}>
-            <SummaryTileIcon color="#26215C" size={22} />
+            <SummaryTileIcon color="#D7CBE3" size={22} />
             <View style={styles.summaryCtaText}>
               <Text style={styles.summaryCtaTitle}>My Health Summary</Text>
               <Text style={styles.summaryCtaSub}>Share your cycle data with your provider</Text>
             </View>
-            <Text style={styles.summaryCtaArrow}>→</Text>
+            <Feather name="chevron-right" size={20} color="#26215C" />
           </View>
         </Pressable>
       </ScrollView>
@@ -891,7 +880,7 @@ export function LotusCycleScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: "#EEEDFE",
+    backgroundColor: "#172A46",
   },
   content: {
     paddingHorizontal: 20,
@@ -915,21 +904,21 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "rgba(38,33,92,0.08)",
+    backgroundColor: "#E8E0F4",
     alignItems: "center",
     justifyContent: "center",
   },
   greeting: {
-    fontFamily: "Poppins_700Bold",
+    fontFamily: "ArchivoBlack_400Regular",
     fontSize: 24,
     fontWeight: "700",
-    color: "#26215C",
+    color: "#FFF4E6",
     letterSpacing: -0.3,
   },
   streakBadge: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "rgba(216,90,48,0.12)",
+    backgroundColor: "#FFF0E4",
     borderRadius: 20,
     paddingHorizontal: 12,
     paddingVertical: 6,
@@ -937,22 +926,21 @@ const styles = StyleSheet.create({
   streakText: {
     fontSize: 13,
     fontWeight: "700",
-    color: "#D85A30",
+    color: "#A94E39",
   },
   milestoneBadge: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "rgba(148,144,200,0.15)",
+    backgroundColor: "#E8E0F4",
     borderRadius: 20,
     paddingHorizontal: 12,
     paddingVertical: 6,
     gap: 5,
   },
-  milestoneEmoji: { fontSize: 13 },
   milestoneText: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#4A4580",
+    color: "#52617A",
   },
 
   // ── Bento shared ──────────────────────────────────────────────────────────
@@ -966,7 +954,7 @@ const styles = StyleSheet.create({
   // ── Row 1: Wheel tile ─────────────────────────────────────────────────────
   wheelTile: {
     borderRadius: 24,
-    backgroundColor: "#FAF8F3",
+    backgroundColor: "#FFF4E6",
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 10,
@@ -982,7 +970,7 @@ const styles = StyleSheet.create({
   // ── Row 1: Phase info tile ────────────────────────────────────────────────
   phaseTile: {
     borderRadius: 24,
-    backgroundColor: "#FAF8F3",
+    backgroundColor: "#FFF4E6",
     padding: 16,
     justifyContent: "center",
     gap: 4,
@@ -994,7 +982,7 @@ const styles = StyleSheet.create({
   },
   phasePill: {
     alignSelf: "flex-start",
-    backgroundColor: "#0F6E56",
+    backgroundColor: "#3E8F82",
     borderRadius: 20,
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -1003,31 +991,31 @@ const styles = StyleSheet.create({
   phasePillText: {
     fontSize: 10,
     fontWeight: "700",
-    color: "#FAF8F3",
+    color: "#FFF4E6",
     letterSpacing: 0.4,
     textTransform: "uppercase",
   },
   bentoDayNum: {
-    fontFamily: "Poppins_800ExtraBold",
+    fontFamily: "ArchivoBlack_400Regular",
     fontSize: 38,
     fontWeight: "800",
-    color: "#26215C",
+    color: "#172A46",
     lineHeight: 42,
     letterSpacing: -1,
   },
   bentoDayOf: {
     fontSize: 11,
-    color: "#6B6591",
+    color: "#52617A",
     fontWeight: "500",
   },
   phaseTileDivider: {
     height: 1,
-    backgroundColor: "rgba(74,69,128,0.10)",
+    backgroundColor: "#D7CBE3",
     marginVertical: 8,
   },
   bentoTagline: {
     fontSize: 12,
-    color: "#4A4580",
+    color: "#52617A",
     lineHeight: 16,
     fontStyle: "italic",
   },
@@ -1128,12 +1116,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: "#4A4580",
   },
-  endoCardArrow: {
-    fontSize: 18,
-    color: "#D85A30",
-    fontWeight: "600",
-    marginLeft: 8,
-  },
 
   // ── Phase legend ──────────────────────────────────────────────────────────
   legendRow: {
@@ -1157,7 +1139,7 @@ const styles = StyleSheet.create({
   },
   legendLabel: {
     fontSize: 11,
-    color: "#6B6591",
+    color: "#D7CBE3",
   },
 
   // ── Health summary CTA ────────────────────────────────────────────────────
@@ -1165,9 +1147,9 @@ const styles = StyleSheet.create({
     width: "100%",
     marginTop: 4,
     borderRadius: 16,
-    backgroundColor: "rgba(148,144,200,0.10)",
+    backgroundColor: "rgba(215,203,227,0.12)",
     borderWidth: 1,
-    borderColor: "rgba(148,144,200,0.22)",
+    borderColor: "rgba(215,203,227,0.32)",
   },
   summaryCtaInner: {
     flexDirection: "row",
@@ -1180,52 +1162,49 @@ const styles = StyleSheet.create({
   summaryCtaTitle: {
     fontSize: 15,
     fontWeight: "700",
-    color: "#26215C",
+    color: "#FFF4E6",
     letterSpacing: 0.1,
   },
   summaryCtaSub: {
     fontSize: 12,
-    color: "#6B6591",
-  },
-  summaryCtaArrow: {
-    fontSize: 16,
-    color: "#26215C",
-    fontWeight: "600",
+    color: "#D7CBE3",
   },
 
-  // ── No cycle date state ───────────────────────────────────────────────────
-  noCycleDateSection: {
+  // ── Cycle setup prompt ────────────────────────────────────────────────────
+  cycleSetupCard: {
     width: "100%",
+    flexDirection: "row",
     alignItems: "center",
-    paddingVertical: 32,
+    backgroundColor: "#E8E0F4",
+    borderRadius: 18,
+    padding: 16,
+    marginBottom: TILE_GAP,
     gap: 12,
   },
-  noCycleDateTitle: {
-    fontSize: 22,
+  cycleSetupCopy: {
+    flex: 1,
+    gap: 3,
+  },
+  cycleSetupTitle: {
+    fontSize: 15,
     fontWeight: "700",
     color: "#26215C",
-    textAlign: "center",
-    letterSpacing: 0.1,
   },
-  noCycleDateBody: {
-    fontSize: 15,
+  cycleSetupBody: {
+    fontSize: 12,
     color: "#4A4580",
-    textAlign: "center",
-    lineHeight: 22,
-    paddingHorizontal: 12,
+    lineHeight: 17,
   },
-  noCycleDateBtn: {
-    marginTop: 8,
+  cycleSetupBtn: {
     backgroundColor: "#D85A30",
-    borderRadius: 14,
-    paddingHorizontal: 28,
-    paddingVertical: 14,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
   },
-  noCycleDateBtnText: {
+  cycleSetupBtnText: {
     color: "#FAECE7",
-    fontSize: 16,
+    fontSize: 13,
     fontWeight: "700",
-    letterSpacing: 0.2,
   },
 });
 

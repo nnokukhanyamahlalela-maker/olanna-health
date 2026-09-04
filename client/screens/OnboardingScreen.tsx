@@ -10,6 +10,7 @@ import {
   ScrollView,
   FlatList,
   Platform,
+  Alert,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
@@ -24,8 +25,6 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { LannaMascot } from "@/components/LannaMascot";
-import { ScreenshotImport, CycleReviewScreen } from "@/components/onboarding";
-import type { ExtractedCycleData } from "@/components/onboarding";
 import { storage, UserProfile, generateId } from "@/lib/storage";
 import { maybeRequestPermission } from "@/lib/notificationService";
 import { notificationSettingsStorage } from "@/lib/notificationSettings";
@@ -275,12 +274,11 @@ function NameStep({
 // ─── Step 4: Goals selection ──────────────────────────────────────────────────
 
 const GOAL_OPTIONS = [
-  { id: "track_cycle",      label: "Track my periods & cycle",   emoji: "📅" },
-  { id: "manage_symptoms",  label: "Manage symptoms or pain",    emoji: "💙" },
-  { id: "understand_body",  label: "Understand my body better",  emoji: "✨" },
-  { id: "ttc",              label: "Trying to conceive",         emoji: "🌱" },
-  { id: "avoid_pregnancy",  label: "Avoid pregnancy",            emoji: "🛡️" },
-  { id: "exploring",        label: "Just exploring for now",     emoji: "🔍" },
+  { id: "track_cycle",      label: "Track my periods & cycle" },
+  { id: "manage_symptoms",  label: "Manage symptoms or pain" },
+  { id: "understand_body",  label: "Understand my body better" },
+  { id: "avoid_pregnancy",  label: "Avoid pregnancy" },
+  { id: "exploring",        label: "Just exploring for now" },
 ];
 
 function GoalsStep({
@@ -297,8 +295,10 @@ function GoalsStep({
   const insets = useSafeAreaInsets();
   return (
     <ScrollView
-      contentContainerStyle={[styles.stepContainer, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 }]}
+      style={{ flex: 1 }}
+      contentContainerStyle={[styles.scrollStepContainer, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 32 }]}
       keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
     >
       <BackBtn onPress={onBack} />
       <View style={{ alignItems: "center", marginBottom: 24 }}>
@@ -306,7 +306,7 @@ function GoalsStep({
           <LannaMascot phase="follicular" size={80} expression="bright" />
         </View>
         <Text style={styles.stepTitle}>What do you want to focus on?</Text>
-        <Text style={styles.stepSubtitle}>Pick everything that fits — you can update this any time.</Text>
+        <Text style={styles.stepSubtitle}>Pick everything that fits. You can update this any time.</Text>
       </View>
       <View style={styles.optionsList}>
         {GOAL_OPTIONS.map((opt) => {
@@ -317,7 +317,6 @@ function GoalsStep({
               onPress={() => onToggle(opt.id)}
               style={[styles.optionRow, isSelected && styles.optionRowSelected]}
             >
-              <Text style={styles.optionEmoji}>{opt.emoji}</Text>
               <Text style={[styles.optionLabel, isSelected && styles.optionLabelSelected]}>
                 {opt.label}
               </Text>
@@ -347,11 +346,13 @@ function TTCNoteStep({
   const insets = useSafeAreaInsets();
   return (
     <ScrollView
-      contentContainerStyle={[styles.stepContainer, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 }]}
+      style={{ flex: 1 }}
+      contentContainerStyle={[styles.scrollStepContainer, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 32 }]}
       keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
     >
       <BackBtn onPress={onBack} />
-      <View style={{ flex: 1, justifyContent: "center", gap: 24 }}>
+      <View style={{ gap: 24, marginTop: 24 }}>
         <View style={{ alignItems: "center", marginBottom: 8 }}>
           <View style={styles.mascotSmall}>
             <LannaMascot phase="follicular" size={80} expression="bright" />
@@ -360,17 +361,19 @@ function TTCNoteStep({
         <Text style={styles.stepTitle}>One thing to know</Text>
         <View style={styles.ttcCard}>
           <Text style={styles.ttcBody}>
-            Olanna is built for tracking symptoms, pain, and cycle patterns — not for fertility or ovulation monitoring. There's no conception timing, basal body temperature logging, or LH surge tracking here yet.
+            Olanna is built for tracking symptoms, pain, and cycle patterns, not for fertility or ovulation monitoring. There's no conception timing, basal body temperature logging, or LH surge tracking here yet.
           </Text>
           <Text style={[styles.ttcBody, { marginTop: 12 }]}>
-            If you're trying to conceive, your cycle and symptom patterns are still worth logging here — your data matters, and your provider or a fertility specialist can use it.
+            If you're trying to conceive, your cycle and symptom patterns are still worth logging here. Your data matters, and your provider or a fertility specialist can use it.
           </Text>
           <Text style={[styles.ttcBody, { marginTop: 12 }]}>
             We'd gently encourage looping in a specialist sooner rather than later. You deserve care that's tailored to your situation.
           </Text>
         </View>
       </View>
-      <PrimaryBtn label="Got it, let's continue" onPress={onNext} />
+      <View style={{ marginTop: 24 }}>
+        <PrimaryBtn label="Got it, let's continue" onPress={onNext} />
+      </View>
     </ScrollView>
   );
 }
@@ -441,8 +444,10 @@ function SymptomQuestionnaireStep({
 
   return (
     <ScrollView
-      contentContainerStyle={[styles.stepContainer, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 }]}
+      style={{ flex: 1 }}
+      contentContainerStyle={[styles.scrollStepContainer, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 32 }]}
       keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
     >
       <BackBtn onPress={onBack} />
       <View style={{ alignItems: "center", marginBottom: 20 }}>
@@ -543,19 +548,14 @@ function SymptomQuestionnaireStep({
 
 // ─── Step 5: Last period date ─────────────────────────────────────────────────
 
-type LastPeriodMode = "pick" | "upload";
-
 function LastPeriodStep({
   onNext,
   onBack,
-  onDataExtracted,
 }: {
   onNext: (date: string) => void;
   onBack: () => void;
-  onDataExtracted: (data: ExtractedCycleData) => void;
 }) {
   const insets = useSafeAreaInsets();
-  const [mode, setMode] = useState<LastPeriodMode>("pick");
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [showPicker, setShowPicker] = useState(false);
 
@@ -569,7 +569,9 @@ function LastPeriodStep({
 
   return (
     <ScrollView
-      contentContainerStyle={[styles.stepContainer, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 }]}
+      style={{ flex: 1 }}
+      contentContainerStyle={[styles.scrollStepContainer, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 32 }]}
+      showsVerticalScrollIndicator={false}
     >
       <BackBtn onPress={onBack} />
       <View style={{ alignItems: "center", marginBottom: 24 }}>
@@ -577,73 +579,47 @@ function LastPeriodStep({
         <Text style={styles.stepSubtitle}>This helps me get your cycle right from day one.</Text>
       </View>
 
-      {/* Toggle */}
-      <View style={styles.modeToggle}>
-        <Pressable
-          onPress={() => setMode("pick")}
-          style={[styles.modeTab, mode === "pick" && styles.modeTabActive]}
-        >
-          <Text style={[styles.modeTabText, mode === "pick" && styles.modeTabTextActive]}>Pick a date</Text>
-        </Pressable>
-        <Pressable
-          onPress={() => setMode("upload")}
-          style={[styles.modeTab, mode === "upload" && styles.modeTabActive]}
-        >
-          <Text style={[styles.modeTabText, mode === "upload" && styles.modeTabTextActive]}>Upload screenshot</Text>
-        </Pressable>
-      </View>
-
-      {mode === "pick" ? (
-        <View style={{ width: "100%" }}>
-          {/* Calendar picker inline */}
-          {Platform.OS === "ios" ? (
-            <DateTimePicker
-              value={selectedDate}
-              mode="date"
-              display="inline"
-              onChange={(_, date) => date && setSelectedDate(date)}
-              maximumDate={new Date()}
-              style={{ width: "100%" }}
-            />
-          ) : (
-            <>
-              <Pressable
-                onPress={() => setShowPicker(true)}
-                style={styles.datePickerBtn}
-              >
-                <Text style={styles.datePickerText}>{fmt(selectedDate)}</Text>
-              </Pressable>
-              {showPicker && (
-                <DateTimePicker
-                  value={selectedDate}
-                  mode="date"
-                  display="default"
-                  onChange={(_, date) => {
-                    setShowPicker(false);
-                    if (date) setSelectedDate(date);
-                  }}
-                  maximumDate={new Date()}
-                />
-              )}
-            </>
-          )}
-          <View style={[styles.dateConfirmCard, { backgroundColor: PINK_LIGHT + "80" }]}>
-            <Text style={styles.dateConfirmLabel}>Last period started</Text>
-            <Text style={[styles.dateConfirmValue, { color: PINK }]}>{fmt(selectedDate)}</Text>
-          </View>
-          <View style={{ marginTop: 12 }}>
-            <PrimaryBtn label="Continue" onPress={handleContinue} />
-          </View>
-        </View>
-      ) : (
-        <View style={{ width: "100%" }}>
-          <ScreenshotImport
-            onDataExtracted={onDataExtracted}
-            onManualEntry={() => setMode("pick")}
+      <View style={{ width: "100%" }}>
+        {/* Calendar picker inline */}
+        {Platform.OS === "ios" ? (
+          <DateTimePicker
+            value={selectedDate}
+            mode="date"
+            display="inline"
+            onChange={(_, date) => date && setSelectedDate(date)}
+            maximumDate={new Date()}
+            style={{ width: "100%" }}
           />
-          <Text style={styles.privacyNote}>We only extract dates — screenshots aren't stored</Text>
+        ) : (
+          <>
+            <Pressable
+              onPress={() => setShowPicker(true)}
+              style={styles.datePickerBtn}
+            >
+              <Text style={styles.datePickerText}>{fmt(selectedDate)}</Text>
+            </Pressable>
+            {showPicker && (
+              <DateTimePicker
+                value={selectedDate}
+                mode="date"
+                display="default"
+                onChange={(_, date) => {
+                  setShowPicker(false);
+                  if (date) setSelectedDate(date);
+                }}
+                maximumDate={new Date()}
+              />
+            )}
+          </>
+        )}
+        <View style={[styles.dateConfirmCard, { backgroundColor: PINK_LIGHT + "80" }]}>
+          <Text style={styles.dateConfirmLabel}>Last period started</Text>
+          <Text style={[styles.dateConfirmValue, { color: PINK }]}>{fmt(selectedDate)}</Text>
         </View>
-      )}
+        <View style={{ marginTop: 12 }}>
+          <PrimaryBtn label="Continue" onPress={handleContinue} />
+        </View>
+      </View>
     </ScrollView>
   );
 }
@@ -840,7 +816,7 @@ function NotificationsStep({
     <ScrollView
       style={{ flex: 1 }}
       contentContainerStyle={[
-        styles.stepContainer,
+        styles.scrollStepContainer,
         { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 32 },
       ]}
       showsVerticalScrollIndicator={false}
@@ -877,11 +853,11 @@ function NotificationsStep({
 
       <View style={styles.notifPrivacyNote}>
         <Text style={styles.notifPrivacyText}>
-          🔒 Your data stays on your device. Olanna never sells or shares it.
+          Your data stays on your device. Olanna never sells or shares it.
         </Text>
       </View>
 
-      <PrimaryBtn label="Let's go 🌸" onPress={() => onNext(prefs)} />
+      <PrimaryBtn label="Let's go" onPress={() => onNext(prefs)} />
     </ScrollView>
   );
 }
@@ -895,6 +871,7 @@ export default function OnboardingScreen() {
   const [goals,          setGoals]          = useState<string[]>([]);
   const [symptomAnswers, setSymptomAnswers] = useState<SymptomAnswers>({});
   const [cycleLength,    setCycleLength]    = useState(28);
+  const [periodLength,   setPeriodLength]   = useState(5);
   const [lastPeriodDate, setLastPeriodDate] = useState<string | undefined>();
 
   const toggleGoal = (id: string) => {
@@ -913,7 +890,7 @@ export default function OnboardingScreen() {
         tipsContent:      prefs.tipsContent,
       })
       .catch(() => {});
-    finishOnboarding();
+    await finishOnboarding();
   };
 
   const finishOnboarding = async (resolvedPeriodDate?: string) => {
@@ -928,7 +905,7 @@ export default function OnboardingScreen() {
         name: name.trim() || "Friend",
         dateOfBirth: "",
         cycleLength,
-        periodLength: 5,
+        periodLength,
         lastPeriodStart: periodDate ?? "",
         healthGoals: goals,
         hasPCOS,
@@ -941,24 +918,21 @@ export default function OnboardingScreen() {
           userId: profileId,
           lastPeriodStartDate: periodDate,
           averageCycleLength: cycleLength,
-          averagePeriodLength: 5,
+          averagePeriodLength: periodLength,
         });
       }
+      await storage.setOnboardingComplete(true);
       (navigation as any).replace("Main");
       // Request notification permission after onboarding — delay so the
       // navigation settles before the OS dialog appears.
       setTimeout(() => { maybeRequestPermission().catch(() => {}); }, 1500);
     } catch (e) {
       console.error("[Onboarding] error saving:", e);
-      (navigation as any).replace("Main");
+      Alert.alert(
+        "Setup wasn't saved",
+        "Your information is still on this screen. Please try again."
+      );
     }
-  };
-
-  const handleDataExtracted = (data: ExtractedCycleData) => {
-    const extracted = data.lastPeriodStartDate || undefined;
-    if (extracted) setLastPeriodDate(extracted);
-    // Go to consent before finishing — lastPeriodDate state is set above
-    setStep("consent");
   };
 
   const handleLastPeriodNext = (date: string) => {
@@ -992,7 +966,7 @@ export default function OnboardingScreen() {
           <GoalsStep
             selected={goals}
             onToggle={toggleGoal}
-            onNext={() => goals.includes("ttc") ? setStep("ttcnote") : goals.includes("manage_symptoms") ? setStep("symptoms") : setStep("cyclelength")}
+            onNext={() => goals.includes("manage_symptoms") ? setStep("symptoms") : setStep("cyclelength")}
             onBack={() => setStep("name")}
           />
         );
@@ -1009,7 +983,7 @@ export default function OnboardingScreen() {
             answers={symptomAnswers}
             onChange={(updates) => setSymptomAnswers((prev) => ({ ...prev, ...updates }))}
             onNext={() => setStep("cyclelength")}
-            onBack={() => goals.includes("ttc") ? setStep("ttcnote") : setStep("goals")}
+            onBack={() => setStep("goals")}
           />
         );
       case "cyclelength":
@@ -1018,7 +992,7 @@ export default function OnboardingScreen() {
             value={cycleLength}
             onChange={setCycleLength}
             onNext={() => setStep("lastperiod")}
-            onBack={() => goals.includes("manage_symptoms") ? setStep("symptoms") : goals.includes("ttc") ? setStep("ttcnote") : setStep("goals")}
+            onBack={() => goals.includes("manage_symptoms") ? setStep("symptoms") : setStep("goals")}
           />
         );
       case "lastperiod":
@@ -1026,7 +1000,6 @@ export default function OnboardingScreen() {
           <LastPeriodStep
             onNext={handleLastPeriodNext}
             onBack={() => setStep("cyclelength")}
-            onDataExtracted={handleDataExtracted}
           />
         );
       case "consent":
@@ -1066,6 +1039,14 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 24,
     justifyContent: "space-between",
+  },
+  // Used as a ScrollView's contentContainerStyle instead of stepContainer —
+  // flex:1 + justifyContent:"space-between" fights the ScrollView's natural
+  // content sizing and can clip the last item / block scrolling on smaller
+  // screens or when content grows (e.g. more goal options, longer text).
+  scrollStepContainer: {
+    flexGrow: 1,
+    paddingHorizontal: 24,
   },
   stepCenter: {
     flex: 1,
@@ -1198,11 +1179,6 @@ const styles = StyleSheet.create({
     borderColor: PINK,
     backgroundColor: "#FDF0F5",
   },
-  optionEmoji: {
-    fontSize: 18,
-    width: 26,
-    textAlign: "center",
-  },
   optionLabel: {
     flex: 1,
     fontSize: 15,
@@ -1291,32 +1267,6 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   // Last period
-  modeToggle: {
-    flexDirection: "row",
-    backgroundColor: "#F0E4EB",
-    borderRadius: 28,
-    padding: 3,
-    marginBottom: 20,
-    width: "100%",
-  },
-  modeTab: {
-    flex: 1,
-    paddingVertical: 10,
-    borderRadius: 26,
-    alignItems: "center",
-  },
-  modeTabActive: {
-    backgroundColor: PINK,
-  },
-  modeTabText: {
-    fontSize: 14,
-    fontWeight: "500",
-    color: TEXT_SOFT,
-  },
-  modeTabTextActive: {
-    color: "#FFFFFF",
-    fontWeight: "600",
-  },
   datePickerBtn: {
     backgroundColor: "#FFFFFF",
     borderRadius: 14,
@@ -1344,12 +1294,6 @@ const styles = StyleSheet.create({
   dateConfirmValue: {
     fontSize: 15,
     fontWeight: "600",
-  },
-  privacyNote: {
-    fontSize: 12,
-    color: TEXT_SOFT,
-    textAlign: "center",
-    marginTop: 12,
   },
   // Cycle length step
   cycleLengthDisplay: {

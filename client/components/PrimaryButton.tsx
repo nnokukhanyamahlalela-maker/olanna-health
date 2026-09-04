@@ -73,6 +73,9 @@ export function PrimaryButton({
           <AppText
             variant="bodyStrong"
             color={getTextColor()}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.85}
             style={styles.text}
           >
             {label}
@@ -96,5 +99,6 @@ const styles = StyleSheet.create({
   text: {
     fontSize: 16,
     letterSpacing: 0.5,
+    flexShrink: 1,
   },
 });

@@ -78,7 +78,9 @@ export type RootStackParamList = {
   LearnMoreSheet: undefined;
   PartnerSettings: undefined;
   PartnerPreview: undefined;
-  PartnerDashboard: undefined;
+  // `code` is populated when the screen is opened via a partner invite link
+  // (see App.tsx's `linking` config), so it can pre-fill the accept form.
+  PartnerDashboard: { code?: string } | undefined;
   PMSChecker: undefined;
   Supplements: undefined;
   Medications: undefined;

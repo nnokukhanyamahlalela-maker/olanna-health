@@ -1,7 +1,5 @@
 import React from "react";
 import { View, StyleSheet, ViewStyle } from "react-native";
-import { BlurView } from "expo-blur";
-import { Platform } from "react-native";
 import { BRAND_COLORS } from "@/constants/onboardingTokens";
 import { BorderRadius, Spacing } from "@/constants/theme";
 
@@ -12,20 +10,6 @@ interface GlassCardProps {
 }
 
 export function OnboardingGlassCard({ children, style, intensity = 20 }: GlassCardProps) {
-  if (Platform.OS === "ios") {
-    return (
-      <BlurView 
-        intensity={intensity} 
-        tint="light"
-        style={[styles.blurCard, style]}
-      >
-        <View style={styles.innerContent}>
-          {children}
-        </View>
-      </BlurView>
-    );
-  }
-
   return (
     <View style={[styles.fallbackCard, style]}>
       {children}
@@ -42,10 +26,10 @@ const styles = StyleSheet.create({
   },
   innerContent: {
     padding: Spacing.xl,
-    backgroundColor: "rgba(255,255,255,0.15)",
+    backgroundColor: BRAND_COLORS.white,
   },
   fallbackCard: {
-    backgroundColor: BRAND_COLORS.glassWhite,
+    backgroundColor: BRAND_COLORS.white,
     borderRadius: BorderRadius.xl,
     padding: Spacing.xl,
     borderWidth: 1,

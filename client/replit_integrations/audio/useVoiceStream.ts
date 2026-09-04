@@ -40,7 +40,7 @@ export function useVoiceStream(callbacks: StreamCallbacks = {}) {
         const errorBody = await response.json().catch(() => ({}));
         if (response.status === 503 && errorBody.error === "ai_not_configured") {
           throw new Error(
-            "AI features are currently unavailable — please try again later."
+            "AI features are currently unavailable. Please try again later."
           );
         }
         throw new Error("Voice request failed");

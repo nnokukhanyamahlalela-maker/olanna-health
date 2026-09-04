@@ -4,10 +4,6 @@ import Svg, {
   Path,
   Circle,
   G,
-  Defs,
-  RadialGradient,
-  LinearGradient as SvgLinearGradient,
-  Stop,
   Rect,
 } from "react-native-svg";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
@@ -21,7 +17,6 @@ import * as Haptics from "expo-haptics";
 import { getPhaseForDay, phaseConfig, Phase } from "@/constants/phaseConfig";
 import { Fonts } from "@/constants/theme";
 import { neutral, getPhaseColors } from "@/constants/colors";
-import { getPhaseGradient, toPhaseName } from "@/constants/phase";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -156,29 +151,12 @@ export function LotusCycleWheel({
   const phaseWashColor = getPhaseColors(selectedPhase).softBg;
   const lotusSize = (outerRadius - strokeWidth) * 1.4;
 
-  const phaseGradientDefs: React.ReactNode[] = [];
-  const addedGradients = new Set<string>();
   const daySegments: React.ReactNode[] = [];
 
   for (let d = 1; d <= cycleLength; d++) {
     const startAngle = ((d - 1) / cycleLength) * 360 + gapDeg / 2;
     const endAngle = startAngle + segmentAngle;
     const dayPhase = getPhaseForDay(d, cycleLength, periodLength);
-    const pName = toPhaseName(dayPhase);
-    const gradId = `grad-${pName}`;
-
-    if (!addedGradients.has(gradId)) {
-      addedGradients.add(gradId);
-      const [gStart, gMid, gEnd] = getPhaseGradient(pName);
-      phaseGradientDefs.push(
-        <SvgLinearGradient key={gradId} id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <Stop offset="0%" stopColor={gStart} />
-          <Stop offset="50%" stopColor={gMid} />
-          <Stop offset="100%" stopColor={gEnd} />
-        </SvgLinearGradient>
-      );
-    }
-
     const isPast = d <= currentDay;
     const isSelected = d === selectedDay;
     const isCurrent = d === currentDay;
@@ -188,7 +166,7 @@ export function LotusCycleWheel({
       <Path
         key={d}
         d={describeArc(cx, cy, outerRadius, startAngle, endAngle)}
-        stroke={`url(#${gradId})`}
+        stroke={phaseConfig[dayPhase].color}
         strokeWidth={isSelected ? strokeWidth + 4 : strokeWidth}
         fill="none"
         strokeLinecap="round"
@@ -213,24 +191,11 @@ export function LotusCycleWheel({
       <Animated.View style={[styles.container, animatedStyle]}>
         <View style={{ width: size, height: size }}>
           <Svg width={size} height={size}>
-            <Defs>
-              <RadialGradient id="centerGlow" cx="50%" cy="50%" r="50%">
-                <Stop offset="0%" stopColor={neutral.bgSecondary} stopOpacity={1} />
-                <Stop offset="80%" stopColor={neutral.bgPrimary} stopOpacity={0.95} />
-                <Stop offset="100%" stopColor={neutral.bgSubtle} stopOpacity={0.9} />
-              </RadialGradient>
-              <RadialGradient id="phaseWash" cx="50%" cy="50%" r="50%">
-                <Stop offset="0%" stopColor={phaseWashColor} stopOpacity={0.1} />
-                <Stop offset="100%" stopColor={phaseWashColor} stopOpacity={0} />
-              </RadialGradient>
-              {phaseGradientDefs}
-            </Defs>
-
-            <Circle cx={cx} cy={cy} r={outerRadius + strokeWidth / 2 + 8} fill="url(#phaseWash)" />
+            <Circle cx={cx} cy={cy} r={outerRadius + strokeWidth / 2 + 8} fill={phaseWashColor} opacity={0.12} />
 
             {daySegments}
 
-            <Circle cx={cx} cy={cy} r={outerRadius - strokeWidth - 8} fill="url(#centerGlow)" />
+            <Circle cx={cx} cy={cy} r={outerRadius - strokeWidth - 8} fill={neutral.bgSecondary as string} />
           </Svg>
 
           <View style={[styles.lotusOverlay, { top: cy - lotusSize / 2 - 15, left: cx - lotusSize / 2 }]}>

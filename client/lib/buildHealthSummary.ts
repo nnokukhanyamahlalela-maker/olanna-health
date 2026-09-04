@@ -248,11 +248,11 @@ export function buildHealthSummary(
     blurb =
       "You haven't logged any data yet. Even a few days of entries are enough for your provider to start seeing your patterns.";
   } else if (cycleCount >= 3) {
-    blurb = `You've tracked ${uniqueLogDays} days across ${cycleCount} cycles — enough for your provider to identify meaningful patterns. Your data tells a real story.`;
+    blurb = `You've tracked ${uniqueLogDays} days across ${cycleCount} cycles. That is enough for your provider to identify meaningful patterns. Your data tells a real story.`;
   } else if (cycleCount >= 1) {
     blurb = `You've collected ${uniqueLogDays} days of data across ${cycleCount > 1 ? cycleCount + " cycles" : "your first cycle"}. Even this early, your logs help a provider understand what's normal for you.`;
   } else {
-    blurb = `You've logged ${uniqueLogDays} day${uniqueLogDays !== 1 ? "s" : ""} so far. Every entry adds to your health picture — even a few weeks of logs helps your provider see patterns.`;
+    blurb = `You've logged ${uniqueLogDays} day${uniqueLogDays !== 1 ? "s" : ""} so far. Every entry adds to your health picture. Even a few weeks of logs help your provider see patterns.`;
   }
 
   return {
@@ -321,7 +321,7 @@ export function summaryToShareText(
     summary.phaseSnapshots.forEach((p) => {
       lines.push(`${p.label}:`);
       if (p.topSymptoms.length > 0) {
-        lines.push(`  Most logged — ${p.topSymptoms.join(", ")}`);
+        lines.push(`  Most logged: ${p.topSymptoms.join(", ")}`);
       } else {
         lines.push("  No symptoms logged");
       }

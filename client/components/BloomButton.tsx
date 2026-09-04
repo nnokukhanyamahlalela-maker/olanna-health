@@ -115,6 +115,9 @@ export function BloomButton({
         <Feather name={icon} size={18} color={getTextColor()} style={styles.icon} />
       ) : null}
       <ThemedText
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.85}
         style={[
           styles.label,
           { color: getTextColor() },
@@ -144,5 +147,6 @@ const styles = StyleSheet.create({
     fontFamily: "DMSans_500Medium",
     fontSize: 15,
     letterSpacing: 0.3,
+    flexShrink: 1,
   },
 });

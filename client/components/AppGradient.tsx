@@ -5,6 +5,7 @@
  */
 import React from "react";
 import { View, StyleSheet, ViewStyle, StyleProp } from "react-native";
+import { NavySurfaceProvider } from "@/contexts/SurfaceToneContext";
 
 interface AppGradientProps {
   children?: React.ReactNode;
@@ -13,15 +14,17 @@ interface AppGradientProps {
 
 export function AppGradient({ children, style }: AppGradientProps) {
   return (
-    <View style={[styles.bg, style]}>
-      {children}
-    </View>
+    <NavySurfaceProvider onNavy>
+      <View style={[styles.bg, style]}>
+        {children}
+      </View>
+    </NavySurfaceProvider>
   );
 }
 
 const styles = StyleSheet.create({
   bg: {
     flex: 1,
-    backgroundColor: "#EEEDFE",
+    backgroundColor: "#172A46",
   },
 });

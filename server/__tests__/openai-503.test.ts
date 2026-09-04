@@ -69,20 +69,12 @@ async function chatApp() {
   return supertest(app);
 }
 
-async function cycleImportApp() {
-  const app = makeApp();
-  const { registerCycleImportRoutes } = await import("../cycleImportRoutes");
-  registerCycleImportRoutes(app);
-  return supertest(app);
-}
-
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
 const AUDIO_PAYLOAD = { audio: Buffer.from("fake-audio").toString("base64") };
 const IMAGE_PAYLOAD = { prompt: "a red rose" };
 const CHAT_PAYLOAD = { content: "hello" };
-const CYCLE_PAYLOAD = { image: Buffer.from("fake-image").toString("base64") };
 
 /** Assert the body has an error field that mentions AI / key configuration. */
 function expect503WithError(body: Record<string, unknown>) {
@@ -144,14 +136,4 @@ describe("503 when AI_INTEGRATIONS_OPENAI_API_KEY is unset", () => {
     expect503WithError(res.body);
   });
 
-  it("POST /api/cycle-import/analyze → 503", async () => {
-    const agent = await cycleImportApp();
-    const res = await agent
-      .post("/api/cycle-import/analyze")
-      .send(CYCLE_PAYLOAD)
-      .set("Content-Type", "application/json");
-
-    expect(res.status).toBe(503);
-    expect503WithError(res.body);
-  });
 });

@@ -8,7 +8,6 @@ import {
   RefreshControl,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import Svg, { Rect, Path, Circle } from "react-native-svg";
@@ -135,7 +134,6 @@ function MoodChart({ phaseColor }: { phaseColor: string }) {
 
 export default function HealthScreen() {
   const insets = useSafeAreaInsets();
-  const tabBarHeight = useBottomTabBarHeight();
   const navigation = useNavigation<NavigationProp>();
 
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -171,7 +169,7 @@ export default function HealthScreen() {
       <ScrollView
         contentContainerStyle={[
           styles.content,
-          { paddingTop: insets.top + 20, paddingBottom: tabBarHeight + 24 },
+          { paddingTop: insets.top + 20, paddingBottom: insets.bottom + 24 },
         ]}
         showsVerticalScrollIndicator={false}
         refreshControl={
@@ -183,7 +181,6 @@ export default function HealthScreen() {
           <LannaMascot phase={currentPhase} size={42} />
           <View>
             <Text style={styles.pageTitle}>Health</Text>
-            <Text style={styles.pageSubtitle}>Your patterns over time</Text>
           </View>
         </View>
 

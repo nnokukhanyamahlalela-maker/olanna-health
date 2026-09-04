@@ -1,6 +1,6 @@
 import React from "react";
 import { View, StyleSheet, Dimensions } from "react-native";
-import Svg, { Circle, Path, G, Defs, LinearGradient, Stop } from "react-native-svg";
+import Svg, { Circle, Path, G } from "react-native-svg";
 import Animated, {
   useAnimatedStyle,
   withSpring,
@@ -70,24 +70,6 @@ export function CycleWheel({ cycleData }: CycleWheelProps) {
     <View style={styles.container}>
       <View style={styles.wheelContainer}>
         <Svg width={WHEEL_SIZE} height={WHEEL_SIZE}>
-          <Defs>
-            <LinearGradient id="menstrualGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <Stop offset="0%" stopColor={theme.phaseMenstrual} stopOpacity="1" />
-              <Stop offset="100%" stopColor={theme.phaseMenstrual} stopOpacity="0.7" />
-            </LinearGradient>
-            <LinearGradient id="follicularGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <Stop offset="0%" stopColor={theme.phaseFollicular} stopOpacity="1" />
-              <Stop offset="100%" stopColor={theme.phaseFollicular} stopOpacity="0.7" />
-            </LinearGradient>
-            <LinearGradient id="ovulationGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <Stop offset="0%" stopColor={theme.phaseOvulation} stopOpacity="1" />
-              <Stop offset="100%" stopColor={theme.phaseOvulation} stopOpacity="0.7" />
-            </LinearGradient>
-            <LinearGradient id="lutealGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <Stop offset="0%" stopColor={theme.phaseLuteal} stopOpacity="1" />
-              <Stop offset="100%" stopColor={theme.phaseLuteal} stopOpacity="0.7" />
-            </LinearGradient>
-          </Defs>
 
           <Circle
             cx={CENTER}

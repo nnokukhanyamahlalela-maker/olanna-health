@@ -5,18 +5,8 @@
  * The navigator is already at the correct screen (Main or Onboarding)
  * underneath; the overlay simply covers it, animates, then unmounts.
  *
- * Animation sequence
- * ──────────────────
- *   0  ms        Mint circle pops in  (spring scale 0.4 → 1, opacity fade)
- *   200 ms       Coral circle pops in
- *   400 ms       Cream circle pops in
- *   600 ms       Lavender circle pops in
- *   ~1 000 ms    All dots settled — hold
- *   1 800 ms     Overlay begins to fade out (500 ms ease-out)
- *   2 300 ms     onComplete() → parent unmounts
- *
- * Dot layout mirrors the app icon exactly (positions as fractions of
- * the square side so it scales to any screen size).
+ * The lavender circle and square mirror the current app icon. Both shapes
+ * spring into place, hold briefly, then the overlay fades away.
  */
 
 import React, { useEffect } from "react";
@@ -33,44 +23,42 @@ import Animated, {
 } from "react-native-reanimated";
 
 // ── Brand colours ──────────────────────────────────────────────────────────────
-const NAVY    = "#1A1730"; // dark navy — matches app-icon background
-const MINT    = "#5BCFB2"; // mint / teal green
-const CORAL   = "#D85A30"; // burnt-orange / coral  (= brand CTA colour)
-const CREAM   = "#F5F0E8"; // off-white / cream
-const LAVENDER = "#C4BFEC"; // pale lavender
+const NAVY = "#1A1730";
+const LAVENDER = "#C3BEEB";
 
-// ── Dot definitions (positions mirror the icon layout) ─────────────────────────
-// cxP / cyP : centre as a fraction of screen width / height
-// rP        : radius as a fraction of Math.min(screenW, screenH)
-const DOT_DEFS = [
-  { color: MINT,     cxP: 0.323, cyP: 0.664, rP: 0.151, delay:   0 },
-  { color: CORAL,    cxP: 0.445, cyP: 0.742, rP: 0.137, delay: 200 },
-  { color: CREAM,    cxP: 0.498, cyP: 0.469, rP: 0.073, delay: 400 },
-  { color: LAVENDER, cxP: 0.664, cyP: 0.254, rP: 0.186, delay: 600 },
-] as const;
-
-// ── Single animated circle ─────────────────────────────────────────────────────
-interface DotProps {
-  cx: number; cy: number; r: number; color: string;
-  opacity: SharedValue<number>; scale: SharedValue<number>;
+interface MarkShapeProps {
+  left: number;
+  top: number;
+  size: number;
+  rounded: boolean;
+  opacity: SharedValue<number>;
+  scale: SharedValue<number>;
 }
-function AnimatedDot({ cx, cy, r, color, opacity, scale }: DotProps) {
+
+function AnimatedMarkShape({
+  left,
+  top,
+  size,
+  rounded,
+  opacity,
+  scale,
+}: MarkShapeProps) {
   const style = useAnimatedStyle(() => ({
-    opacity:   opacity.value,
+    opacity: opacity.value,
     transform: [{ scale: scale.value }],
   }));
-  const size = r * 2;
+
   return (
     <Animated.View
       style={[
         {
-          position:        "absolute",
-          left:            cx - r,
-          top:             cy - r,
-          width:           size,
-          height:          size,
-          borderRadius:    r,
-          backgroundColor: color,
+          position: "absolute",
+          left,
+          top,
+          width: size,
+          height: size,
+          borderRadius: rounded ? size / 2 : 0,
+          backgroundColor: LAVENDER,
         },
         style,
       ]}
@@ -85,14 +73,13 @@ interface LaunchOverlayProps {
 
 export function LaunchOverlay({ onComplete }: LaunchOverlayProps) {
   const { width: W, height: H } = useWindowDimensions();
-  const unit = Math.min(W, H); // radius scale unit
+  const unit = Math.min(W, H);
+  const shapeSize = unit * 0.3;
+  const groupLeft = (W - shapeSize * 2) / 2;
+  const groupTop = (H - shapeSize) / 2;
 
-  // Four dots — each needs its own opacity + scale shared values.
-  // Declared at top level (no loops) to satisfy React hook rules.
   const op0 = useSharedValue(0), sc0 = useSharedValue(0.4);
   const op1 = useSharedValue(0), sc1 = useSharedValue(0.4);
-  const op2 = useSharedValue(0), sc2 = useSharedValue(0.4);
-  const op3 = useSharedValue(0), sc3 = useSharedValue(0.4);
   const overlayOp = useSharedValue(1);
 
   useEffect(() => {
@@ -109,15 +96,11 @@ export function LaunchOverlay({ onComplete }: LaunchOverlayProps) {
       );
     };
 
-    pop(op0, sc0,   0);
-    pop(op1, sc1, 200);
-    pop(op2, sc2, 400);
-    pop(op3, sc3, 600);
+    pop(op0, sc0, 0);
+    pop(op1, sc1, 160);
 
-    // Last dot pops at 600 ms; spring settles in ~400 ms → hold until 1800 ms
-    // then ease-out fade over 500 ms.
     overlayOp.value = withDelay(
-      1800,
+      1400,
       withTiming(0, { duration: 500, easing: Easing.out(Easing.quad) }, (done) => {
         if (done) runOnJS(onComplete)();
       }),
@@ -126,26 +109,24 @@ export function LaunchOverlay({ onComplete }: LaunchOverlayProps) {
 
   const overlayStyle = useAnimatedStyle(() => ({ opacity: overlayOp.value }));
 
-  const dots = [
-    { def: DOT_DEFS[0], op: op0, sc: sc0 },
-    { def: DOT_DEFS[1], op: op1, sc: sc1 },
-    { def: DOT_DEFS[2], op: op2, sc: sc2 },
-    { def: DOT_DEFS[3], op: op3, sc: sc3 },
-  ];
-
   return (
     <Animated.View style={[StyleSheet.absoluteFill, styles.container, overlayStyle]}>
-      {dots.map(({ def, op, sc }, i) => (
-        <AnimatedDot
-          key={i}
-          cx={def.cxP * W}
-          cy={def.cyP * H}
-          r={def.rP * unit}
-          color={def.color}
-          opacity={op}
-          scale={sc}
-        />
-      ))}
+      <AnimatedMarkShape
+        left={groupLeft}
+        top={groupTop}
+        size={shapeSize}
+        rounded
+        opacity={op0}
+        scale={sc0}
+      />
+      <AnimatedMarkShape
+        left={groupLeft + shapeSize}
+        top={groupTop}
+        size={shapeSize}
+        rounded={false}
+        opacity={op1}
+        scale={sc1}
+      />
     </Animated.View>
   );
 }

@@ -167,7 +167,7 @@ export function registerHealthSummaryRoutes(app: Express): void {
 
       if (data.totalLogDays === 0) {
         return res.status(422).json({
-          error: "Not enough data to enhance — no days logged yet.",
+          error: "Not enough data to enhance. No days logged yet.",
         });
       }
 

@@ -480,7 +480,7 @@ export default function SettingsScreen() {
         </Text>
         <ConditionRow
           label="PCOS"
-          description="Polycystic ovary syndrome — unlocks PCOS-specific patterns"
+          description="Polycystic ovary syndrome. Unlocks PCOS-specific patterns"
           value={hasPCOS}
           onToggle={setHasPCOS}
         />

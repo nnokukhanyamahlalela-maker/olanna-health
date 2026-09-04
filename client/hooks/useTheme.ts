@@ -12,6 +12,8 @@ export function useTheme(preset: ThemePreset = "blossom") {
 
   const theme = {
     ...baseTheme,
+    textOnNavy: "#FFF4E6",
+    textSecondaryOnNavy: "#D9D0E3",
     primary: presetColors.primary,
     secondary: presetColors.secondary,
     tertiary: presetColors.tertiary,

@@ -71,7 +71,7 @@ export function registerPushRoutes(app: Express): void {
 
       const tickets = await sendExpoPush({
         to:    rows[0].token,
-        title: "Lanna notification test 🌸",
+        title: "Lanna notification test",
         body:  "Push notifications are working correctly.",
         data:  { screen: "Home" },
         sound: "default",

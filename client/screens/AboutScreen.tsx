@@ -62,7 +62,7 @@ export default function AboutScreen() {
         <Animated.View entering={FadeInDown.duration(300).delay(300)}>
           <GlassSurface style={styles.sectionCard}>
             <ThemedText type="body" style={[styles.bodyText, { color: theme.textSecondary }]}>
-              Inspired by the lotus flower, our cycle model reflects the natural rhythm of renewal and transformation throughout the menstrual cycle. Each phase represents a different aspect of wellbeing — from rest and reflection to growth, energy, and expression.
+              Inspired by the lotus flower, our cycle model reflects the natural rhythm of renewal and transformation throughout the menstrual cycle. Each phase represents a different aspect of wellbeing, from rest and reflection to growth, energy, and expression.
             </ThemedText>
           </GlassSurface>
         </Animated.View>

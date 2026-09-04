@@ -1,6 +1,5 @@
 import React from "react";
-import { Pressable, StyleSheet, ActivityIndicator } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
+import { Pressable, StyleSheet, ActivityIndicator, View } from "react-native";
 import * as Haptics from "expo-haptics";
 import Animated, { 
   useSharedValue, 
@@ -79,21 +78,23 @@ export function PrimaryButton({
       accessibilityLabel={label}
       accessibilityState={{ disabled: disabled || loading }}
     >
-      <LinearGradient
-        colors={[BRAND_COLORS.hotPink, BRAND_COLORS.softPink]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0 }}
-        style={styles.gradient}
-      >
+      <View style={styles.gradient}>
         {loading ? (
           <ActivityIndicator color={BRAND_COLORS.white} />
         ) : (
           <>
-            <ThemedText style={styles.buttonText}>{label}</ThemedText>
+            <ThemedText
+              style={styles.buttonText}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
+            >
+              {label}
+            </ThemedText>
             {icon ? <Feather name={icon} size={20} color={BRAND_COLORS.white} /> : null}
           </>
         )}
-      </LinearGradient>
+      </View>
     </AnimatedPressable>
   );
 }
@@ -107,17 +108,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 10,
-    shadowColor: BRAND_COLORS.hotPink,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    elevation: 4,
+    backgroundColor: BRAND_COLORS.hotPink,
   },
   buttonText: {
-    fontFamily: "Poppins_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     fontSize: 16,
     color: BRAND_COLORS.white,
     letterSpacing: 0.5,
+    flexShrink: 1,
   },
   secondaryButton: {
     paddingVertical: 12,

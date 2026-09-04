@@ -17,7 +17,7 @@ const PHASE_TIPS: Record<string, string[]> = {
     "Keep plans low-key if possible.",
   ],
   follicular: [
-    "Energy is rising — great time for planning together.",
+    "Energy is rising, so it is a great time for planning together.",
     "She may be feeling more social and creative.",
     "Try something new together.",
   ],

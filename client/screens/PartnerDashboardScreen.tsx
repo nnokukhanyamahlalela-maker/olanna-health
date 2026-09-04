@@ -1,8 +1,9 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import { View, ScrollView, StyleSheet, TextInput, Pressable, Alert, Platform } from "react-native";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect } from "@react-navigation/native";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 
@@ -15,8 +16,11 @@ import { Spacing, BorderRadius } from "@/constants/theme";
 import { getApiUrl } from "@/lib/query-client";
 import { getDeviceId } from "@/lib/deviceId";
 import { getPartnerToken, savePartnerToken, clearPartnerData } from "@/lib/partnerStorage";
+import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
-export default function PartnerDashboardScreen() {
+type Props = NativeStackScreenProps<RootStackParamList, "PartnerDashboard">;
+
+export default function PartnerDashboardScreen({ route }: Props) {
   const { theme, isDark } = useTheme();
   const headerHeight = useHeaderHeight();
   const insets = useSafeAreaInsets();
@@ -33,6 +37,15 @@ export default function PartnerDashboardScreen() {
       checkAndLoad();
     }, [])
   );
+
+  // Opened via a partner invite link (?code=...) — pre-fill the code so the
+  // partner doesn't have to type it in by hand.
+  useEffect(() => {
+    const linkedCode = route.params?.code;
+    if (linkedCode) {
+      setCode(linkedCode.trim().toUpperCase());
+    }
+  }, [route.params?.code]);
 
   const checkAndLoad = async () => {
     const token = await getPartnerToken();
@@ -169,7 +182,7 @@ export default function PartnerDashboardScreen() {
                 ]}
               >
                 <ThemedText type="body" style={{ color: "#fff", fontWeight: "600" }}>
-                  {accepting ? "Linking..." : "Link with Partner"}
+                  {accepting ? "Linking..." : "Link Partner"}
                 </ThemedText>
               </Pressable>
             </GlassSurface>
@@ -229,6 +242,7 @@ const styles = StyleSheet.create({
   acceptButton: {
     alignItems: "center",
     paddingVertical: 14,
+    paddingHorizontal: Spacing.lg,
     borderRadius: BorderRadius.lg,
     marginTop: Spacing.sm,
   },

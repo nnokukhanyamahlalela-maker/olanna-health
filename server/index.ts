@@ -55,13 +55,6 @@ function setupCors(app: express.Application) {
 }
 
 function setupBodyParsing(app: express.Application) {
-  app.use("/api/cycle-import", express.json({
-    limit: "15mb",
-    verify: (req, _res, buf) => {
-      req.rawBody = buf;
-    },
-  }));
-
   app.use(
     express.json({
       verify: (req, _res, buf) => {
@@ -256,9 +249,12 @@ function setupErrorHandler(app: express.Application) {
 }
 
 function checkAiConfiguration(): void {
-  if (!process.env.AI_INTEGRATIONS_OPENAI_API_KEY) {
+  const apiKey =
+    process.env.OPENAI_API_KEY ||
+    process.env.AI_INTEGRATIONS_OPENAI_API_KEY;
+  if (!apiKey || apiKey.startsWith("_DUMMY_")) {
     console.warn(
-      "[AI] WARNING: AI_INTEGRATIONS_OPENAI_API_KEY is not set. " +
+      "[AI] WARNING: A working OpenAI API key is not configured. " +
         "AI chat, cycle insights, audio, and image features will return errors until the key is configured."
     );
   } else {

@@ -17,6 +17,9 @@ import { LearnStackParamList } from "@/navigation/LearnStackNavigator";
 
 type ArticleDetailRouteProp = RouteProp<LearnStackParamList, "ArticleDetail">;
 
+const ARTICLE_TEXT = "#FFF4E6";
+const ARTICLE_TEXT_SECONDARY = "#D7CBE3";
+
 const categoryColors: Record<string, string> = {
   Periods: "#D4A090",
   PCOS: "#B8C4B8",
@@ -31,19 +34,19 @@ function SectionRenderer({ section, theme }: { section: ArticleSection; theme: a
   switch (section.type) {
     case "heading":
       return (
-        <AppText variant="h2" color={theme.text} style={styles.sectionHeading}>
+        <AppText variant="h2" color={ARTICLE_TEXT} style={styles.sectionHeading}>
           {section.content}
         </AppText>
       );
     case "subheading":
       return (
-        <AppText variant="label" color={theme.text} style={styles.sectionSubheading}>
+        <AppText variant="label" color={ARTICLE_TEXT} style={styles.sectionSubheading}>
           {section.content}
         </AppText>
       );
     case "paragraph":
       return (
-        <AppText variant="body" color={theme.textSecondary} style={styles.sectionParagraph}>
+        <AppText variant="body" color={ARTICLE_TEXT_SECONDARY} style={styles.sectionParagraph}>
           {section.content}
         </AppText>
       );
@@ -53,7 +56,7 @@ function SectionRenderer({ section, theme }: { section: ArticleSection; theme: a
           {section.items?.map((item, i) => (
             <View key={i} style={styles.bulletItem}>
               <View style={[styles.bulletDot, { backgroundColor: "#C2185B" }]} />
-              <AppText variant="body" color={theme.textSecondary} style={styles.bulletText}>
+              <AppText variant="body" color={ARTICLE_TEXT_SECONDARY} style={styles.bulletText}>
                 {item}
               </AppText>
             </View>
@@ -63,7 +66,7 @@ function SectionRenderer({ section, theme }: { section: ArticleSection; theme: a
     case "quote":
       return (
         <GlassSurface borderRadius={BorderRadius.md} padding={Spacing.lg} tint="subtle" style={[styles.quoteContainer, { borderLeftColor: "#C2185B" }]}>
-          <AppText variant="body" color={theme.text} style={styles.quoteText}>
+          <AppText variant="body" color={ARTICLE_TEXT} style={styles.quoteText}>
             {section.content}
           </AppText>
         </GlassSurface>
@@ -71,8 +74,8 @@ function SectionRenderer({ section, theme }: { section: ArticleSection; theme: a
     case "disclaimer":
       return (
         <GlassSurface borderRadius={BorderRadius.md} padding={Spacing.md} tint="subtle" style={styles.disclaimerContainer}>
-          <Feather name="alert-circle" size={16} color={theme.textSecondary} />
-          <AppText variant="caption" color={theme.textSecondary} style={styles.disclaimerText}>
+          <Feather name="alert-circle" size={16} color={ARTICLE_TEXT_SECONDARY} />
+          <AppText variant="caption" color={ARTICLE_TEXT_SECONDARY} style={styles.disclaimerText}>
             {section.content}
           </AppText>
         </GlassSurface>
@@ -95,8 +98,8 @@ export default function ArticleDetailScreen() {
     return (
       <AppGradient style={styles.container}>
         <View style={[styles.errorContainer, { paddingTop: headerHeight + Spacing.lg }]}>
-          <Feather name="alert-circle" size={48} color={theme.textSecondary} />
-          <AppText variant="body" color={theme.textSecondary}>
+          <Feather name="alert-circle" size={48} color={ARTICLE_TEXT_SECONDARY} />
+          <AppText variant="body" color={ARTICLE_TEXT_SECONDARY}>
             Article not found
           </AppText>
         </View>
@@ -123,16 +126,16 @@ export default function ArticleDetailScreen() {
               {article.category.toUpperCase()}
             </AppText>
           </View>
-          <AppText variant="caption" color={theme.textSecondary}>
+          <AppText variant="caption" color={ARTICLE_TEXT_SECONDARY}>
             {article.readTime} read
           </AppText>
         </View>
 
-        <AppText variant="editorialTitle" color={theme.text} style={styles.title}>
+        <AppText variant="editorialTitle" color={ARTICLE_TEXT} style={styles.title}>
           {article.title}
         </AppText>
 
-        <AppText variant="body" color={theme.textSecondary} style={styles.subtitle}>
+        <AppText variant="body" color={ARTICLE_TEXT_SECONDARY} style={styles.subtitle}>
           {article.subtitle}
         </AppText>
 
@@ -145,10 +148,10 @@ export default function ArticleDetailScreen() {
             <Feather name="edit-3" size={14} color="#C2185B" />
           </View>
           <View>
-            <AppText variant="label" color={theme.text} style={styles.authorName}>
+            <AppText variant="label" color={ARTICLE_TEXT} style={styles.authorName}>
               {article.author}
             </AppText>
-            <AppText variant="caption" color={theme.textSecondary}>
+            <AppText variant="caption" color={ARTICLE_TEXT_SECONDARY}>
               {article.date}
             </AppText>
           </View>
@@ -162,11 +165,11 @@ export default function ArticleDetailScreen() {
 
         {article.references.length > 0 ? (
           <View style={[styles.referencesSection, { borderTopColor: theme.border }]}>
-            <AppText variant="caption" color={theme.textSecondary} style={styles.referencesTitle}>
+            <AppText variant="caption" color={ARTICLE_TEXT_SECONDARY} style={styles.referencesTitle}>
               REFERENCES
             </AppText>
             {article.references.map((ref) => (
-              <AppText key={ref.number} variant="caption" color={theme.textSecondary} style={styles.referenceText}>
+              <AppText key={ref.number} variant="caption" color={ARTICLE_TEXT_SECONDARY} style={styles.referenceText}>
                 {ref.number}. {ref.text}
               </AppText>
             ))}

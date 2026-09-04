@@ -11,8 +11,6 @@ import { View, StyleSheet, Dimensions } from "react-native";
 import Svg, {
   Circle,
   Defs,
-  LinearGradient,
-  Stop,
   G,
   Text as SvgText,
   TextPath,
@@ -161,23 +159,6 @@ export function CycleWheel({
     <View style={[styles.container, { width: size, height: size }]}>
       <Svg width={size} height={size}>
         <Defs>
-          <LinearGradient id="menstrualGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <Stop offset="0%" stopColor="#C8A8E0" />
-            <Stop offset="100%" stopColor="#D8B8E8" />
-          </LinearGradient>
-          <LinearGradient id="follicularGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <Stop offset="0%" stopColor="#E8C8E0" />
-            <Stop offset="100%" stopColor="#D8B0C8" />
-          </LinearGradient>
-          <LinearGradient id="ovulationGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <Stop offset="0%" stopColor="#F8D0A8" />
-            <Stop offset="100%" stopColor="#F8A870" />
-          </LinearGradient>
-          <LinearGradient id="lutealGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <Stop offset="0%" stopColor="#F8A0B8" />
-            <Stop offset="100%" stopColor="#E880A8" />
-          </LinearGradient>
-
           <Path
             id="menstrualPath"
             d={describeArc(cx, cy, labelRadius, 0, menstrualEnd * 360)}
@@ -201,7 +182,7 @@ export function CycleWheel({
           cx={cx}
           cy={cy}
           r={radius}
-          stroke="url(#menstrualGrad)"
+          stroke={phaseConfig.menstrual.color}
           strokeWidth={strokeWidth}
           fill="none"
           strokeDasharray={`${circumference * menstrualEnd} ${circumference}`}
@@ -215,7 +196,7 @@ export function CycleWheel({
           cx={cx}
           cy={cy}
           r={radius}
-          stroke="url(#follicularGrad)"
+          stroke={phaseConfig.follicular.color}
           strokeWidth={strokeWidth}
           fill="none"
           strokeDasharray={`${circumference * (follicularEnd - menstrualEnd)} ${circumference}`}
@@ -229,7 +210,7 @@ export function CycleWheel({
           cx={cx}
           cy={cy}
           r={radius}
-          stroke="url(#ovulationGrad)"
+          stroke={phaseConfig.ovulation.color}
           strokeWidth={strokeWidth}
           fill="none"
           strokeDasharray={`${circumference * (ovulationEnd - follicularEnd)} ${circumference}`}
@@ -243,7 +224,7 @@ export function CycleWheel({
           cx={cx}
           cy={cy}
           r={radius}
-          stroke="url(#lutealGrad)"
+          stroke={phaseConfig.luteal.color}
           strokeWidth={strokeWidth}
           fill="none"
           strokeDasharray={`${circumference * (1 - ovulationEnd)} ${circumference}`}

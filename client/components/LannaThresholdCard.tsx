@@ -11,6 +11,7 @@
 
 import React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
+import { Feather } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
@@ -53,19 +54,20 @@ export function LannaThresholdCard({ currentPhase, onDismiss, conditionId = "end
         style={styles.dismissBtn}
         accessibilityLabel="Dismiss Lanna notice"
       >
-        <Text style={styles.dismissIcon}>×</Text>
+        <Feather name="x" size={16} color="#8A6F80" />
       </Pressable>
 
       <View style={styles.content}>
         <Text style={styles.headline}>Lanna noticed something</Text>
         <Text style={styles.body}>
           You've logged high pain a few days in a row. It might be worth a
-          closer look — no pressure, just here when you're ready.
+          closer look. No pressure, just here when you're ready.
         </Text>
-        <Pressable onPress={handleCta} hitSlop={6}>
+        <Pressable onPress={handleCta} hitSlop={6} style={styles.ctaRow}>
           <Text style={[styles.cta, { color: ctaColor }]}>
-            See what Lanna noticed →
+            See what Lanna noticed
           </Text>
+          <Feather name="arrow-right" size={14} color={ctaColor} />
         </Pressable>
       </View>
     </View>
@@ -87,11 +89,6 @@ const styles = StyleSheet.create({
     right: 14,
     zIndex: 1,
   },
-  dismissIcon: {
-    fontSize: 20,
-    color: "#8A6F80",
-    lineHeight: 22,
-  },
   content: {
     paddingRight: 28, // leave room for dismiss button
     gap: 6,
@@ -107,9 +104,14 @@ const styles = StyleSheet.create({
     color: "#5A4252",
     lineHeight: 19,
   },
+  ctaRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginTop: 2,
+  },
   cta: {
     fontSize: 13,
     fontWeight: "600",
-    marginTop: 2,
   },
 });

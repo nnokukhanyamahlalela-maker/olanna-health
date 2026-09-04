@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { View, StyleSheet, Dimensions, AccessibilityInfo } from "react-native";
-import Svg, { Circle, Path, Defs, RadialGradient, Stop } from "react-native-svg";
+import Svg, { Circle, Path } from "react-native-svg";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -163,14 +163,6 @@ export function CycleHero({ phase, currentDay, cycleLength, phasePhrase }: Cycle
       <View style={[styles.heroWrapper, { width: WHEEL_SIZE, height: WHEEL_SIZE }]}>
         <Animated.View style={[styles.wheelWrapper, wheelAnimatedStyle]}>
           <Svg width={WHEEL_SIZE} height={WHEEL_SIZE} viewBox={`0 0 ${WHEEL_SIZE} ${WHEEL_SIZE}`}>
-            <Defs>
-              <RadialGradient id="todayGlow" cx="50%" cy="50%" r="50%">
-                <Stop offset="0%" stopColor="rgba(255,255,255,0.9)" />
-                <Stop offset="70%" stopColor="rgba(255,255,255,0.3)" />
-                <Stop offset="100%" stopColor="rgba(255,255,255,0)" />
-              </RadialGradient>
-            </Defs>
-
             <Circle
               cx={CENTER}
               cy={CENTER}
@@ -211,8 +203,8 @@ export function CycleHero({ phase, currentDay, cycleLength, phasePhrase }: Cycle
             <Circle
               cx={todayPos.x}
               cy={todayPos.y}
-              r={14}
-              fill="url(#todayGlow)"
+              r={9}
+              fill="rgba(255,244,230,0.28)"
             />
             <Circle
               cx={todayPos.x}

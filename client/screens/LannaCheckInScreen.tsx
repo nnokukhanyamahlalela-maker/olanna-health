@@ -310,7 +310,7 @@ export default function LannaCheckInScreen({ route }: Props) {
 
         {/* Disclaimer */}
         <Text style={styles.disclaimer}>
-          Lanna notices patterns — she doesn't diagnose. Everything above is a suggestion, not a medical opinion. Always speak to a qualified healthcare provider for medical advice.
+          Lanna notices patterns, but she doesn't diagnose. Everything above is a suggestion, not a medical opinion. Always speak to a qualified healthcare provider for medical advice.
         </Text>
 
         {/* Action buttons */}

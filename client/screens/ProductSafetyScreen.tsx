@@ -120,20 +120,20 @@ export default function ProductSafetyScreen() {
             repeated exposure over time may matter.
           </ThemedText>
           <ThemedText style={[styles.introText, { color: theme.text, marginTop: 12 }]}>
-            Olanna helps you track what you use — so you can make informed choices aligned
+            Olanna helps you track what you use so you can make informed choices aligned
             with your body.
           </ThemedText>
         </GlassSurface>
 
         <View style={styles.buttonGroup}>
           <ActionButton
-            label="Log a Product"
+            label="Log Product"
             variant="primary"
             onPress={handleLogProduct}
             testID="button-log-product"
           />
           <ActionButton
-            label="View My Insights"
+            label="My Insights"
             variant="secondary"
             onPress={handleViewInsights}
             testID="button-view-insights"

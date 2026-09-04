@@ -259,7 +259,7 @@ export default function CervicalScreeningModuleScreen() {
       </GlassSurface>
 
       <Button onPress={saveScreening} style={styles.saveButton}>
-        Save Screening Info
+        Save Screening
       </Button>
 
       <View style={styles.section}>

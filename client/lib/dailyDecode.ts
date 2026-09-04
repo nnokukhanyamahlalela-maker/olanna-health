@@ -29,8 +29,8 @@ export const PHASE_FOODS: Record<CyclePhase, string[]> = {
 };
 
 export const PHASE_MOVEMENT: Record<CyclePhase, { title: string; body: string }> = {
-  menstrual: { title: "Rest and restore", body: "A gentle walk or light stretching is perfect. Your body is doing important work — honour that." },
-  follicular: { title: "Build momentum", body: "Your energy is rising. Try something new — a dance class, a run, or strength training." },
+  menstrual: { title: "Rest and restore", body: "A gentle walk or light stretching is perfect. Your body is doing important work, so honour that." },
+  follicular: { title: "Build momentum", body: "Your energy is rising. Try something new, like a dance class, a run, or strength training." },
   ovulation: { title: "Go for it", body: "You are at peak energy. High-intensity workouts, group classes, and cardio feel amazing right now." },
   luteal: { title: "Ease into it", body: "Yoga, pilates, or a calm walk suit this phase. Listen to your body and avoid overexertion." },
   late: { title: "Be gentle with yourself", body: "Light movement like walking or stretching can help. Your body may need extra care right now." },
@@ -38,7 +38,7 @@ export const PHASE_MOVEMENT: Record<CyclePhase, { title: string; body: string }>
 
 export const PHASE_SELFCARE: Record<CyclePhase, string> = {
   menstrual: "A warm bath, a cosy blanket, and permission to do nothing. Your body is renewing itself.",
-  follicular: "Try something creative — journalling, a new recipe, or rearranging your space. Fresh energy loves fresh starts.",
+  follicular: "Try something creative, like journalling, a new recipe, or rearranging your space. Fresh energy loves fresh starts.",
   ovulation: "Connect with someone you love. Your social energy is high and conversations flow naturally.",
   luteal: "Set boundaries guilt-free. A quiet evening with tea and a good book is exactly what you need.",
   late: "Take it easy and listen to your body. A late period is common and not always a cause for concern.",
@@ -91,7 +91,7 @@ export function generateDailyDecode(input: DailyDecodeInput): DailyDecodeOutput 
 
   if (hasPCOS && (hasAcne || hasOilySkin || hasHairThinning || hasExcessHair)) {
     movementTitle = "Keep it low-key today";
-    movementBody = "I'd suggest a hot girl walk or some gentle yoga. No need to push hard right now — your hormones will thank you.";
+    movementBody = "I'd suggest a hot girl walk or some gentle yoga. No need to push hard right now. Your hormones will thank you.";
     foodsBody = "These foods help keep your blood sugar steady, which is exactly what your body needs.";
     foodsList = ['eggs', 'leafy greens', 'nuts', 'avocado', ...PHASE_FOODS[phase].slice(0, 2)].slice(0, 5);
   }
@@ -109,7 +109,7 @@ export function generateDailyDecode(input: DailyDecodeInput): DailyDecodeOutput 
   }
 
   if (hasFatigue) {
-    vibeText = "I hear you — energy is low today. That's your body asking for rest, not a reason to push harder.";
+    vibeText = "I hear you. Energy is low today. That's your body asking for rest, not a reason to push harder.";
     movementTitle = "Gentle stretches only";
     movementBody = "5-10 minutes of stretching is plenty. Your body needs recovery, not a workout.";
     tinyReset = "Lie down for 5 minutes with your eyes closed. No phone. Just breathe.";
@@ -128,7 +128,7 @@ export function generateDailyDecode(input: DailyDecodeInput): DailyDecodeOutput 
   }
 
   if (hasAnxiety) {
-    vibeText = "Your mind might feel a bit busy today. That's okay — let's focus on grounding you.";
+    vibeText = "Your mind might feel a bit busy today. That's okay, so let's focus on grounding you.";
     tinyReset = "Put your feet flat on the floor and take 5 deep breaths. You're safe.";
     movementBody = "Movement helps anxiety so much. Even a 10-minute walk can shift your energy.";
   }

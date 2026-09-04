@@ -325,7 +325,7 @@ export default function PrivacySettingsScreen() {
               No server account to delete
             </ThemedText>
             <ThemedText type="small" style={{ color: theme.textSecondary, lineHeight: 19 }}>
-              Olanna does not create an account on our servers. We never receive a copy of your health data, so there is nothing on our end to erase. To permanently remove everything, use "Delete All Data" below — this immediately and irreversibly deletes all data from this device only.
+              Olanna does not create an account on our servers. We never receive a copy of your health data, so there is nothing on our end to erase. To permanently remove everything, use "Delete All Data" below. This immediately and irreversibly deletes all data from this device only.
             </ThemedText>
           </View>
         </GlassSurface>
@@ -348,7 +348,7 @@ export default function PrivacySettingsScreen() {
           <ActionRow
             icon="trash-2"
             title="Delete All Data"
-            description="Permanently and immediately erases all data from this device. This fulfils your right to erasure — it cannot be undone."
+            description="Permanently and immediately erases all data from this device. This fulfils your right to erasure and cannot be undone."
             onPress={() => handleDeleteData("all")}
             destructive
           />

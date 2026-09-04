@@ -192,7 +192,11 @@ export async function scheduleLocalNotification(
         data: opts.data ?? {},
         sound: false,
       },
-      trigger: { seconds: secondsFromNow, repeats: false } as any,
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+        seconds: secondsFromNow,
+        repeats: false,
+      },
     });
     return id;
   } catch (e) {

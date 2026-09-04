@@ -94,27 +94,27 @@ function SymptomCard({
 // ─── Quick-log summary banner ─────────────────────────────────────────────────
 
 const FLOW_LABELS: Record<string, string> = {
-  spotting: '🩸 Spotting',
-  light:    '🩸 Light',
-  medium:   '🩸 Medium',
-  heavy:    '🩸 Heavy',
+  spotting: 'Spotting',
+  light:    'Light',
+  medium:   'Medium',
+  heavy:    'Heavy',
 };
 
 const MOOD_LABELS: Record<string, string> = {
-  happy:     '😊 Happy',
-  calm:      '😌 Calm',
-  anxious:   '😟 Anxious',
-  sad:       '😢 Sad',
-  irritable: '😤 Irritable',
-  energetic: '⚡ Energetic',
+  happy:     'Happy',
+  calm:      'Calm',
+  anxious:   'Anxious',
+  sad:       'Sad',
+  irritable: 'Irritable',
+  energetic: 'Energetic',
 };
 
 const ENERGY_LABELS: Record<number, string> = {
-  1: '😴 Very Low',
-  2: '🥱 Low',
-  3: '🙂 Medium',
-  4: '😄 High',
-  5: '🚀 Very High',
+  1: 'Very Low',
+  2: 'Low',
+  3: 'Medium',
+  4: 'High',
+  5: 'Very High',
 };
 
 function QuickLogBanner({
@@ -367,8 +367,8 @@ export default function CheckInScreen() {
 
       {viewMode === 'symptoms' ? (
         <ScrollView
-          style={{ flex: 1 }}
-          contentContainerStyle={[styles.scrollContent, { paddingBottom: tabBarHeight + 80 }]}
+          style={styles.flexScroll}
+          contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 24 }]}
           showsVerticalScrollIndicator={false}
         >
           {/* Quick-log data recorded earlier today */}
@@ -435,8 +435,8 @@ export default function CheckInScreen() {
         </ScrollView>
       ) : (
         <ScrollView
-          style={{ flex: 1 }}
-          contentContainerStyle={[styles.scrollContent, { paddingBottom: tabBarHeight + 80 }]}
+          style={styles.flexScroll}
+          contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 24 }]}
         >
           <BodyMap
             date={today}
@@ -448,7 +448,7 @@ export default function CheckInScreen() {
       )}
 
       {/* Save button + Summary CTA */}
-      <View style={[styles.saveBar, { paddingBottom: tabBarHeight + 8 }]}>
+      <View style={[styles.saveBar, { paddingBottom: insets.bottom + 8 }]}>
         <Pressable
           onPress={handleSave}
           style={[styles.saveBtn, { backgroundColor: '#D85A30' }]}
@@ -459,7 +459,7 @@ export default function CheckInScreen() {
           onPress={() => setSummaryVisible(true)}
           style={styles.summaryPill}
         >
-          <Text style={styles.summaryPillText}>📋 My Health Summary</Text>
+          <Text style={styles.summaryPillText}>My Health Summary</Text>
         </Pressable>
       </View>
 
@@ -473,6 +473,9 @@ export default function CheckInScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  // minHeight: 0 is required on web so the scroll area can shrink between
+  // the header and the save bar instead of letting its content run beneath it.
+  flexScroll: { flex: 1, minHeight: 0 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

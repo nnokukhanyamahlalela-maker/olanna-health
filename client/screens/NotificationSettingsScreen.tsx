@@ -191,7 +191,7 @@ export default function NotificationSettingsScreen() {
             icon="edit-2"
             iconColor="#C2185B"
             title="Check-in reminders"
-            description="A gentle nudge to log how you're feeling. Timed to your cycle — quieter when you're already logging consistently."
+            description="A gentle nudge to log how you're feeling. Timed to your cycle and quieter when you're already logging consistently."
             value={settings.checkInReminders ?? true}
             onToggle={(v) => toggle("checkInReminders", v)}
             disabled={notPermitted}

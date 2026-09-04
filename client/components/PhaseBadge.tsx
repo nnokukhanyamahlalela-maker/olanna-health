@@ -1,9 +1,8 @@
 import React from "react";
 import { View, StyleSheet } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
 
 import { ThemedText } from "@/components/ThemedText";
-import { CyclePhase, PHASE_INFO, PHASE_COLORS, PHASE_GRADIENTS } from "@/components/Lotus";
+import { CyclePhase, PHASE_COLORS } from "@/components/Lotus";
 import { Spacing } from "@/constants/theme";
 
 interface PhaseBadgeProps {
@@ -21,7 +20,6 @@ const POETIC_NAMES: Record<CyclePhase, string> = {
 
 export function PhaseBadge({ phase, size = "medium" }: PhaseBadgeProps) {
   const phaseColor = PHASE_COLORS[phase];
-  const gradientColors = PHASE_GRADIENTS[phase];
   const poeticName = POETIC_NAMES[phase];
 
   const sizeStyles = {
@@ -34,15 +32,13 @@ export function PhaseBadge({ phase, size = "medium" }: PhaseBadgeProps) {
 
   return (
     <View style={styles.container}>
-      <LinearGradient
-        colors={gradientColors as [string, string]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
+      <View
         style={[
           styles.badge,
           {
             paddingVertical: currentSize.paddingVertical,
             paddingHorizontal: currentSize.paddingHorizontal,
+            backgroundColor: phaseColor,
           },
         ]}
       >
@@ -54,7 +50,7 @@ export function PhaseBadge({ phase, size = "medium" }: PhaseBadgeProps) {
         >
           {poeticName}
         </ThemedText>
-      </LinearGradient>
+      </View>
     </View>
   );
 }
@@ -67,8 +63,8 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   text: {
-    fontFamily: "DMSans_500Medium",
-    color: "#3A2F35",
+    fontFamily: "PlusJakartaSans_600SemiBold",
+    color: "#172A46",
     letterSpacing: 0.5,
     textTransform: "uppercase",
   },

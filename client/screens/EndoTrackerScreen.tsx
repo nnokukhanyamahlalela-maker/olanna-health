@@ -20,6 +20,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
+import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 
 import { LannaMascot } from "@/components/LannaMascot";
@@ -492,7 +493,7 @@ export default function EndoTrackerScreen() {
             />
             <ContinueBtn onPress={goNext} />
             <Text style={s.disclaimer}>
-              This log tracks patterns — it's not a diagnostic tool and won't replace medical advice.
+              This log tracks patterns. It's not a diagnostic tool and won't replace medical advice.
             </Text>
           </StepCard>
         );
@@ -526,7 +527,7 @@ export default function EndoTrackerScreen() {
         return (
           <StepCard>
             <StepTitle>Did you have sex in the last 24 hours?</StepTitle>
-            <StepSubtitle>This helps spot patterns. It's completely optional — skip if you'd rather not answer.</StepSubtitle>
+            <StepSubtitle>This helps spot patterns. It's completely optional, so skip it if you'd rather not answer.</StepSubtitle>
             <YesNoRow
               value={state.sexActivity}
               onChange={(v) => autoAdvance({ sexActivity: v, sexPain: v ? 0 : null })}
@@ -607,7 +608,7 @@ export default function EndoTrackerScreen() {
           <StepCard>
             <View style={{ alignItems: "center", gap: 12 }}>
               <LannaMascot phase="follicular" size={80} expression="bright" />
-              <StepTitle>{existingLog ? "Log updated ✓" : "Logged ✓"}</StepTitle>
+              <StepTitle>{existingLog ? "Log updated" : "Logged"}</StepTitle>
               <StepSubtitle>
                 Thanks for checking in. Tracking consistently helps you and your doctor spot patterns over time.
               </StepSubtitle>
@@ -631,7 +632,7 @@ export default function EndoTrackerScreen() {
       <View style={s.header}>
         {currentStep !== "done" ? (
           <Pressable onPress={goBack} style={s.backBtn} accessibilityLabel="Go back">
-            <Text style={s.backArrow}>←</Text>
+            <Feather name="chevron-left" size={22} color={TEXT} />
           </Pressable>
         ) : (
           <View style={s.backBtn} />
@@ -680,11 +681,6 @@ const s = StyleSheet.create({
     height: 40,
     alignItems: "center",
     justifyContent: "center",
-  },
-  backArrow: {
-    fontSize: 22,
-    color: TEXT,
-    fontWeight: "600",
   },
   headerTitle: {
     fontSize: 14,

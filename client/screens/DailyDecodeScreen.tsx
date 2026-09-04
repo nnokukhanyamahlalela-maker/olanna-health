@@ -32,7 +32,7 @@ export default function DailyDecodeScreen({ route, navigation }: Props) {
         <View style={[styles.errorContainer, { paddingTop: headerHeight + Spacing.xl }]}>
           <Feather name="alert-circle" size={48} color={theme.textSecondary} />
           <ThemedText style={[styles.errorText, { color: theme.textSecondary }]}>
-            Hmm — that didn't load properly. Head back and try again, I've got you.
+            Hmm, that didn't load properly. Head back and try again. I've got you.
           </ThemedText>
           <Button onPress={() => navigation.goBack()}>Go Back</Button>
         </View>
@@ -122,7 +122,7 @@ export default function DailyDecodeScreen({ route, navigation }: Props) {
               {decode.closingLine}
             </ThemedText>
             <ThemedText style={[styles.signOff, { color: PINK_PRIMARY }]}>
-              — Olanna
+              Olanna
             </ThemedText>
           </View>
         </Animated.View>

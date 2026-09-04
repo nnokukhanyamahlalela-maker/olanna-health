@@ -121,14 +121,14 @@ export default function PrivacyStatementScreen() {
 
         <PolicySection icon="unlock" title="Your Rights" delay={300}>
           <ThemedText type="body" style={[styles.bodyText, { color: theme.textSecondary }]}>
-            Because your data never leaves your device, you exercise these rights directly — no request to us is needed:
+            Because your data never leaves your device, you exercise these rights directly. No request to us is needed:
           </ThemedText>
-          <BulletPoint text="Right to access — export all your data as a JSON file at any time from Privacy & Data settings" />
-          <BulletPoint text="Right to rectification — edit or update your profile and health information at any time" />
-          <BulletPoint text="Right to erasure — delete specific categories or all data instantly from Privacy & Data settings. Since Olanna never receives a copy of your data, there is nothing on our server to delete. You hold 100% of your data at all times" />
-          <BulletPoint text="Right to restriction of processing — disable AI features, Partner Mode, or data sharing at any time" />
-          <BulletPoint text="Right to data portability — export your data as a structured JSON file and use it however you choose" />
-          <BulletPoint text="Right to object / withdraw consent — disable Share Anonymized Data at any time in Privacy & Data settings. Partner Mode can be revoked instantly" />
+          <BulletPoint text="Right to access: export all your data as a JSON file at any time from Privacy & Data settings" />
+          <BulletPoint text="Right to rectification: edit or update your profile and health information at any time" />
+          <BulletPoint text="Right to erasure: delete specific categories or all data instantly from Privacy & Data settings. Since Olanna never receives a copy of your data, there is nothing on our server to delete. You hold 100% of your data at all times" />
+          <BulletPoint text="Right to restriction of processing: disable AI features, Partner Mode, or data sharing at any time" />
+          <BulletPoint text="Right to data portability: export your data as a structured JSON file and use it however you choose" />
+          <BulletPoint text="Right to object / withdraw consent: disable Share Anonymized Data at any time in Privacy & Data settings. Partner Mode can be revoked instantly" />
         </PolicySection>
 
         <PolicySection icon="users" title="Partner Mode Privacy" delay={350}>
@@ -154,12 +154,12 @@ export default function PrivacyStatementScreen() {
 
         <PolicySection icon="globe" title="Your Legal Rights (GDPR & POPIA)" delay={450}>
           <ThemedText type="body" style={[styles.bodyText, { color: theme.textSecondary }]}>
-            Olanna Health is designed to fulfil GDPR (EU/UK) and POPIA (South Africa) rights by default — not as a compliance exercise, but as an architectural choice.
+            Olanna Health is designed to fulfil GDPR (EU/UK) and POPIA (South Africa) rights by default. This is an architectural choice, not a compliance exercise.
           </ThemedText>
           <ThemedText type="body" style={[styles.bodyText, { color: theme.textSecondary, marginTop: 8 }]}>
             Because Olanna never receives a copy of your personal health data, there is nothing on our servers that could be improperly accessed, shared, or breached. You hold 100% of your data on your own device at all times. This means:
           </ThemedText>
-          <BulletPoint text="Your right to erasure is exercised by you, directly, by deleting data from Privacy & Data settings — no request to us required" />
+          <BulletPoint text="Your right to erasure is exercised by you directly by deleting data from Privacy & Data settings, with no request to us required" />
           <BulletPoint text="Your right to data portability is exercised by you, directly, by exporting a JSON file at any time" />
           <BulletPoint text="There is no Olanna server account to delete. We never receive your data, so there is nothing for us to erase on our end" />
           <ThemedText type="body" style={[styles.bodyText, { color: theme.textSecondary, marginTop: 8 }]}>

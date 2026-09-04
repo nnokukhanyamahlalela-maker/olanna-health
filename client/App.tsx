@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { StyleSheet, View, ScrollView, Platform } from "react-native";
-import { NavigationContainer } from "@react-navigation/native";
+import { NavigationContainer, LinkingOptions } from "@react-navigation/native";
+import * as Linking from "expo-linking";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import Constants from "expo-constants";
@@ -33,12 +34,26 @@ import {
   Poppins_800ExtraBold,
   Poppins_900Black,
 } from "@expo-google-fonts/poppins";
+import {
+  ArchivoBlack_400Regular,
+} from "@expo-google-fonts/archivo-black";
+import {
+  PlusJakartaSans_300Light,
+  PlusJakartaSans_400Regular,
+  PlusJakartaSans_500Medium,
+  PlusJakartaSans_600SemiBold,
+  PlusJakartaSans_700Bold,
+} from "@expo-google-fonts/plus-jakarta-sans";
+import {
+  SpaceMono_400Regular,
+  SpaceMono_700Bold,
+} from "@expo-google-fonts/space-mono";
 
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/lib/query-client";
 import { setCycleProfileStorageBackend } from "@/services/cycleProfileService";
 import { storage } from "@/lib/storage";
-import RootStackNavigator from "@/navigation/RootStackNavigator";
+import RootStackNavigator, { RootStackParamList } from "@/navigation/RootStackNavigator";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ReduceTransparencyProvider } from "@/components/GlassCard";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -216,6 +231,14 @@ export default function App() {
     Poppins_700Bold,
     Poppins_800ExtraBold,
     Poppins_900Black,
+    ArchivoBlack_400Regular,
+    PlusJakartaSans_300Light,
+    PlusJakartaSans_400Regular,
+    PlusJakartaSans_500Medium,
+    PlusJakartaSans_600SemiBold,
+    PlusJakartaSans_700Bold,
+    SpaceMono_400Regular,
+    SpaceMono_700Bold,
   });
 
   // Determined during font-load phase so the navigator starts at the right
@@ -239,6 +262,23 @@ export default function App() {
   if (!fontsLoaded && !fontError) return null;
   if (!initialRoute) return null;
 
+  // Deep links open the app straight to the Partner Dashboard so a partner
+  // invite link (shared alongside the invite code) can pre-fill the code
+  // instead of requiring it to be typed in by hand.
+  const devDomain = process.env.EXPO_PUBLIC_DOMAIN;
+  const linking: LinkingOptions<RootStackParamList> = {
+    prefixes: [
+      Linking.createURL("/"),
+      "https://olanna.health",
+      ...(devDomain ? [`https://${devDomain}`] : []),
+    ],
+    config: {
+      screens: {
+        PartnerDashboard: "partner/accept",
+      },
+    },
+  };
+
   if (SHOW_TYPOGRAPHY_DEMO) {
     return (
       <ErrorBoundary>
@@ -258,7 +298,7 @@ export default function App() {
           <GestureHandlerRootView style={styles.root}>
             <ReduceTransparencyProvider>
               <KeyboardProviderWrapper>
-                <NavigationContainer>
+                <NavigationContainer linking={linking}>
                   <RootStackNavigator initialRoute={initialRoute} />
                 </NavigationContainer>
                 {/* LaunchOverlay sits above the nav stack and unmounts once its

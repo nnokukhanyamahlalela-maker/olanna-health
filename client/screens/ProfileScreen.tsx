@@ -6,7 +6,6 @@ import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import { LinearGradient } from "expo-linear-gradient";
 
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { ThemedText } from "@/components/ThemedText";
@@ -134,16 +133,11 @@ export default function ProfileScreen() {
       >
       <GlassSurface style={styles.profileCard}>
         <View style={styles.avatarContainer}>
-          <LinearGradient
-            colors={["#F7A37A", "#E85A9C", "#D070A0"]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.avatarGradient}
-          >
+          <View style={styles.avatarGradient}>
             <View style={[styles.avatarInner, { backgroundColor: theme.backgroundDefault }]}>
               <View style={[styles.avatarO, { borderColor: theme.primary }]} />
             </View>
-          </LinearGradient>
+          </View>
         </View>
         <View style={styles.profileInfo}>
           <ThemedText type="h3" style={{ color: theme.text }}>{profile?.name || "Guest User"}</ThemedText>
@@ -158,9 +152,9 @@ export default function ProfileScreen() {
               styles.editButton,
               {
                 opacity: pressed ? 0.7 : 1,
-                backgroundColor: isDark ? "rgba(42,23,48,0.35)" : "rgba(255,255,255,0.25)",
+                backgroundColor: isDark ? "#172A46" : "#E8E0F4",
                 borderWidth: StyleSheet.hairlineWidth,
-                borderColor: isDark ? "rgba(255,255,255,0.10)" : "rgba(255,255,255,0.40)",
+                borderColor: isDark ? "#314362" : "#D7CBE3",
               },
             ]}
           >
@@ -172,14 +166,14 @@ export default function ProfileScreen() {
       {!profile ? (
         <Button
           onPress={() => navigation.navigate("Onboarding")}
-          style={styles.getStartedButton}
+          style={[styles.getStartedButton, styles.getStartedButtonVisible]}
         >
           Get Started
         </Button>
       ) : null}
 
       <View style={styles.section}>
-        <ThemedText type="h4" style={[styles.sectionTitle, { color: theme.text }]}>
+        <ThemedText type="h4" style={[styles.sectionTitle, { color: theme.textOnNavy }]}>
           Support
         </ThemedText>
         <GlassSurface noPadding borderRadius={BorderRadius.xl}>
@@ -197,7 +191,7 @@ export default function ProfileScreen() {
 
       {/* My Health Summary — primary CTA, reachable from Profile */}
       <View style={styles.section}>
-        <ThemedText type="h4" style={[styles.sectionTitle, { color: theme.text }]}>
+        <ThemedText type="h4" style={[styles.sectionTitle, { color: theme.textOnNavy }]}>
           Health
         </ThemedText>
         <GlassSurface noPadding borderRadius={BorderRadius.xl}>
@@ -214,7 +208,7 @@ export default function ProfileScreen() {
       </View>
 
       <View style={styles.section}>
-        <ThemedText type="h4" style={[styles.sectionTitle, { color: theme.text }]}>
+        <ThemedText type="h4" style={[styles.sectionTitle, { color: theme.textOnNavy }]}>
           Settings
         </ThemedText>
         <GlassSurface noPadding borderRadius={BorderRadius.xl}>
@@ -290,7 +284,7 @@ export default function ProfileScreen() {
       </View>
 
       <View style={styles.section}>
-        <ThemedText type="h4" style={[styles.sectionTitle, { color: theme.text }]}>
+        <ThemedText type="h4" style={[styles.sectionTitle, { color: theme.textOnNavy }]}>
           About
         </ThemedText>
         <GlassSurface noPadding borderRadius={BorderRadius.xl}>
@@ -337,7 +331,7 @@ export default function ProfileScreen() {
         </GlassSurface>
       ) : null}
 
-      <ThemedText type="caption" style={[styles.version, { color: theme.textSecondary }]}>
+      <ThemedText type="caption" style={[styles.version, { color: theme.textSecondaryOnNavy }]}>
         Version 1.0.0
       </ThemedText>
       </KeyboardAwareScrollViewCompat>
@@ -368,6 +362,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   avatarGradient: {
+    backgroundColor: "#C9654B",
     width: "100%",
     height: "100%",
     alignItems: "center",
@@ -400,6 +395,9 @@ const styles = StyleSheet.create({
   },
   getStartedButton: {
     marginBottom: Spacing.xl,
+  },
+  getStartedButtonVisible: {
+    backgroundColor: "#D85A30",
   },
   section: {
     marginBottom: Spacing.xl,

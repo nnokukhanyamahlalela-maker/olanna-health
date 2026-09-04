@@ -1,6 +1,5 @@
 import React from "react";
-import { StyleSheet, ViewStyle, ImageBackground, View } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
+import { StyleSheet, ViewStyle, View } from "react-native";
 
 export const BRAND_COLORS = {
   sunsetOrange: "#F7A37A",
@@ -60,16 +59,7 @@ export function GradientBackground({
     }
   };
 
-  return (
-    <LinearGradient
-      colors={getColors()}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={[styles.gradient, style]}
-    >
-      {children}
-    </LinearGradient>
-  );
+  return <View style={[styles.gradient, style]}>{children}</View>;
 }
 
 interface GlassCardProps {
@@ -80,14 +70,7 @@ interface GlassCardProps {
 export function GlassCard({ children, style }: GlassCardProps) {
   return (
     <View style={[styles.glassCard, style]}>
-      <LinearGradient
-        colors={["rgba(255, 255, 255, 0.35)", "rgba(255, 255, 255, 0.15)"]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.glassGradient}
-      >
-        {children}
-      </LinearGradient>
+      {children}
     </View>
   );
 }
@@ -95,14 +78,14 @@ export function GlassCard({ children, style }: GlassCardProps) {
 const styles = StyleSheet.create({
   gradient: {
     flex: 1,
+    backgroundColor: "#172A46",
   },
   glassCard: {
     borderRadius: 20,
+    padding: 20,
     overflow: "hidden",
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.4)",
-  },
-  glassGradient: {
-    padding: 20,
+    borderColor: "#D7CBE3",
+    backgroundColor: "#FFF4E6",
   },
 });

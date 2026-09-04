@@ -352,7 +352,7 @@ function detectMenopause(
   if (cycleGap > 20) evidence.push({ description: `Current cycle is ${cycleGap} days longer than expected`, dataPoints: 1 });
   if (isGettingLonger) evidence.push({ description: "Cycles have been progressively getting longer", dataPoints: recentCycles.length });
   if (uniqueVasomotor.size >= 1) evidence.push({ description: `${uniqueVasomotor.size} vasomotor symptoms logged (hot flashes, sleep disruption)`, dataPoints: vasomotorLogs.length });
-  if (age >= 40) evidence.push({ description: `Age ${age} — perimenopause is common in this range`, dataPoints: 1 });
+  if (age >= 40) evidence.push({ description: `Age ${age}. Perimenopause is common in this range`, dataPoints: 1 });
 
   if (evidence.length < 2 && cycleGap < 20 && uniqueVasomotor.size === 0) return null;
 

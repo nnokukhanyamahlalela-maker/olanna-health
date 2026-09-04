@@ -8,6 +8,7 @@
 
 import React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
+import { Feather } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
@@ -63,9 +64,12 @@ export function LannaInsightBadge({ nudge, currentPhase }: Props) {
         <Text style={styles.headline} numberOfLines={2}>
           {tierContent.headline}
         </Text>
-        <Text style={[styles.cta, { color: colors.text }]}>
-          {tierContent.ctaLabel} →
-        </Text>
+        <View style={styles.ctaRow}>
+          <Text style={[styles.cta, { color: colors.text }]}>
+            {tierContent.ctaLabel}
+          </Text>
+          <Feather name="arrow-right" size={14} color={colors.text} />
+        </View>
       </View>
     </Pressable>
   );
@@ -108,6 +112,11 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: "#26215C",
     lineHeight: 18,
+  },
+  ctaRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
   },
   cta: {
     fontSize: 12,

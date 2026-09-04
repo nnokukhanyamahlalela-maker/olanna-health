@@ -1,31 +1,31 @@
 import type { Phase } from "@/constants/phaseConfig";
 
-// ─── Brand tokens ─────────────────────────────────────────────────────────────
-// Gen Z-forward: lavender base · deep plum ink · coral CTA · muted teal accent
-// No gradients anywhere — flat colour fills only.
+// ─── Olanna visual tokens ─────────────────────────────────────────────────────
+// Navy canvas · cream surfaces · lavender secondary surfaces · teal semantics.
+// Terracotta is reserved for the one dominant action on a screen.
 
 export const brand = {
-  primary:      "#D85A30",   // coral — the one CTA colour per screen
-  primaryDeep:  "#B04020",   // dark coral (pressed state)
-  primarySoft:  "#FAECE7",   // cream — text on coral, chip highlights
-  teal:         "#0F6E56",   // muted teal — phase status tags + calendar period-fertile
-  tealSoft:     "#D6EFE8",   // teal tint background
-  gradientStart: "#D85A30",  // kept for legacy compat — app is flat, use brand.primary
-  gradientMid:   "#D85A30",
-  gradientEnd:   "#FAECE7",
+  primary:      "#C9654B",
+  primaryDeep:  "#A94E39",
+  primarySoft:  "#FFF3E8",
+  teal:         "#5BB7A6",
+  tealSoft:     "#DDF3EE",
+  gradientStart: "#C9654B",
+  gradientMid:   "#C9654B",
+  gradientEnd:   "#C9654B",
 } as const;
 
 // ─── Neutrals ─────────────────────────────────────────────────────────────────
 
 export const neutral = {
-  bgPrimary:     "#EEEDFE",   // light lavender — app background
-  bgSecondary:   "#FAF8F3",   // warm cream — cards, surfaces, sheets
-  bgSubtle:      "#E8E7F8",   // subtler lavender (hover, pressed tints)
-  border:        "#D8D6F0",   // lavender border
-  textPrimary:   "#26215C",   // deep plum — all primary text + icons
-  textSecondary: "#4A4580",   // mid plum
-  textTertiary:  "#6B6591",   // soft plum (captions, metadata)
-  textInverse:   "#FAECE7",   // cream — text on coral or dark surfaces
+  bgPrimary:     "#172A46",
+  bgSecondary:   "#FFF4E6",
+  bgSubtle:      "#E8E0F4",
+  border:        "#D7CBE3",
+  textPrimary:   "#FFF4E6",
+  textSecondary: "#D9D0E3",
+  textTertiary:  "#AAA5B9",
+  textInverse:   "#172A46",
 } as const;
 
 // ─── Phase colour tokens ──────────────────────────────────────────────────────
@@ -35,11 +35,11 @@ export const neutral = {
 export const phase = {
   menstrual: {
     // Bud — small, muted lavender petals, resting face
-    front: "#B8B4E8",
-    back:  "#9490C8",
-    bg:    "#EEEDFE",
-    skin:  "#E8E6F8",
-    ink:   "#26215C",
+    front: "#B8B0D9",
+    back:  "#8279AC",
+    bg:    "#E8E0F4",
+    skin:  "#F0EAF5",
+    ink:   "#172A46",
     // legacy compat aliases
     solid:         "#B8B4E8",
     softBg:        "#EEEDFE",
@@ -49,11 +49,11 @@ export const phase = {
   },
   follicular: {
     // Opening — medium petals in soft coral, alert face
-    front: "#E8A070",
-    back:  "#C07848",
-    bg:    "#FAF8F3",
-    skin:  "#FAE8DC",
-    ink:   "#26215C",
+    front: "#E7A477",
+    back:  "#BB704D",
+    bg:    "#FFF4E6",
+    skin:  "#FCE5D7",
+    ink:   "#172A46",
     solid:         "#E8A070",
     softBg:        "#FAF8F3",
     gradientStart: "#E8A070",
@@ -62,11 +62,11 @@ export const phase = {
   },
   ovulatory: {
     // Full bloom — largest petals, saturated coral, bright face
-    front: "#D85A30",
-    back:  "#B04020",
-    bg:    "#FAECE7",
-    skin:  "#FAE0D0",
-    ink:   "#26215C",
+    front: "#C9654B",
+    back:  "#A94E39",
+    bg:    "#FFF0E4",
+    skin:  "#FCE0D1",
+    ink:   "#172A46",
     solid:         "#D85A30",
     softBg:        "#FAECE7",
     gradientStart: "#D85A30",
@@ -75,11 +75,11 @@ export const phase = {
   },
   luteal: {
     // Settling — soft teal petals, slight droop, calm face
-    front: "#7ABFB0",
-    back:  "#4A9080",
-    bg:    "#E8F5F2",
+    front: "#71C4B1",
+    back:  "#3E8F82",
+    bg:    "#DDF3EE",
     skin:  "#D8F0EC",
-    ink:   "#26215C",
+    ink:   "#172A46",
     solid:         "#7ABFB0",
     softBg:        "#E8F5F2",
     gradientStart: "#7ABFB0",

@@ -1,9 +1,8 @@
 import React from "react";
 import { View, StyleSheet, ViewStyle } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing, PhaseColors } from "@/constants/theme";
-import { CyclePhase, PHASE_GRADIENTS } from "@/components/Lotus";
+import { CyclePhase, PHASE_COLORS } from "@/components/Lotus";
 
 interface HeroCardProps {
   children: React.ReactNode;
@@ -12,37 +11,18 @@ interface HeroCardProps {
   showGradient?: boolean;
 }
 
-const PINK_PRIMARY = "#F6BFD3";
-const PINK_SOFT = "#FBE3EC";
+const PINK_PRIMARY = "#C9654B";
+const PINK_SOFT = "#FFF0E4";
 
 export function HeroCard({ children, style, phase, showGradient = true }: HeroCardProps) {
   const { theme } = useTheme();
-
-  const gradientColors = phase 
-    ? PHASE_GRADIENTS[phase] 
-    : [PINK_SOFT, PINK_PRIMARY];
-
-  if (showGradient) {
-    return (
-      <View style={[styles.cardWrapper, style]}>
-        <LinearGradient
-          colors={gradientColors as [string, string]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.card}
-        >
-          {children}
-        </LinearGradient>
-      </View>
-    );
-  }
 
   return (
     <View 
       style={[
         styles.card, 
         styles.cardWrapper,
-        { backgroundColor: theme.backgroundDefault },
+        { backgroundColor: phase ? PHASE_COLORS[phase] : (showGradient ? PINK_SOFT : theme.backgroundDefault) },
         style
       ]}
     >
@@ -54,11 +34,8 @@ export function HeroCard({ children, style, phase, showGradient = true }: HeroCa
 const styles = StyleSheet.create({
   cardWrapper: {
     borderRadius: 28,
-    shadowColor: PINK_PRIMARY,
-    shadowOffset: { width: 0, height: 20 },
-    shadowOpacity: 0.25,
-    shadowRadius: 40,
-    elevation: 12,
+    borderWidth: 1,
+    borderColor: "#D7CBE3",
     overflow: "hidden",
   },
   card: {

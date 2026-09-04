@@ -30,6 +30,7 @@ import { LannaMascot } from "@/components/LannaMascot";
 import { storage, UserProfile, generateId } from "@/lib/storage";
 import { saveOnboardingCycleProfile } from "@/services/cycleProfileService";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
+import { buildResetupProfile, executeResetup } from "@/lib/resetupProfile";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -158,12 +159,11 @@ function NameStep({
 // ─── Step: Goals ─────────────────────────────────────────────────────────────
 
 const GOAL_OPTIONS = [
-  { id: "track_cycle",     label: "Track my periods & cycle",  emoji: "📅" },
-  { id: "manage_symptoms", label: "Manage symptoms or pain",   emoji: "💙" },
-  { id: "understand_body", label: "Understand my body better", emoji: "✨" },
-  { id: "ttc",             label: "Trying to conceive",        emoji: "🌱" },
-  { id: "avoid_pregnancy", label: "Avoid pregnancy",           emoji: "🛡️" },
-  { id: "exploring",       label: "Just exploring for now",    emoji: "🔍" },
+  { id: "track_cycle",     label: "Track my periods & cycle" },
+  { id: "manage_symptoms", label: "Manage symptoms or pain" },
+  { id: "understand_body", label: "Understand my body better" },
+  { id: "avoid_pregnancy", label: "Avoid pregnancy" },
+  { id: "exploring",       label: "Just exploring for now" },
 ];
 
 function GoalsStep({
@@ -180,11 +180,13 @@ function GoalsStep({
   const insets = useSafeAreaInsets();
   return (
     <ScrollView
+      style={{ flex: 1 }}
       contentContainerStyle={[
-        styles.stepContainer,
-        { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 },
+        styles.scrollStepContainer,
+        { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 32 },
       ]}
       keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
     >
       <BackBtn onPress={onBack} />
       <View style={{ alignItems: "center", marginBottom: 24 }}>
@@ -205,7 +207,6 @@ function GoalsStep({
               onPress={() => onToggle(opt.id)}
               style={[styles.optionRow, isSelected && styles.optionRowSelected]}
             >
-              <Text style={styles.optionEmoji}>{opt.emoji}</Text>
               <Text style={[styles.optionLabel, isSelected && styles.optionLabelSelected]}>
                 {opt.label}
               </Text>
@@ -235,14 +236,16 @@ function TTCNoteStep({
   const insets = useSafeAreaInsets();
   return (
     <ScrollView
+      style={{ flex: 1 }}
       contentContainerStyle={[
-        styles.stepContainer,
-        { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 },
+        styles.scrollStepContainer,
+        { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 32 },
       ]}
       keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
     >
       <BackBtn onPress={onBack} />
-      <View style={{ flex: 1, justifyContent: "center", gap: 24 }}>
+      <View style={{ gap: 24, marginTop: 24 }}>
         <View style={{ alignItems: "center", marginBottom: 8 }}>
           <View style={styles.mascotSmall}>
             <LannaMascot phase="follicular" size={80} expression="bright" />
@@ -251,12 +254,12 @@ function TTCNoteStep({
         <Text style={styles.stepTitle}>One thing to know</Text>
         <View style={styles.ttcCard}>
           <Text style={styles.ttcBody}>
-            Olanna is built for tracking symptoms, pain, and cycle patterns —
+            Olanna is built for tracking symptoms, pain, and cycle patterns,
             not for fertility or ovulation monitoring.
           </Text>
           <Text style={[styles.ttcBody, { marginTop: 12 }]}>
-            Your cycle and symptom patterns are still worth logging here —
-            your data matters, and your provider or a fertility specialist can use it.
+            Your cycle and symptom patterns are still worth logging here.
+            Your data matters, and your provider or a fertility specialist can use it.
           </Text>
           <Text style={[styles.ttcBody, { marginTop: 12 }]}>
             We'd gently encourage looping in a specialist sooner rather than
@@ -264,7 +267,9 @@ function TTCNoteStep({
           </Text>
         </View>
       </View>
-      <PrimaryBtn label="Got it, let's continue" onPress={onNext} />
+      <View style={{ marginTop: 24 }}>
+        <PrimaryBtn label="Got it, let's continue" onPress={onNext} />
+      </View>
     </ScrollView>
   );
 }
@@ -331,11 +336,13 @@ function SymptomQuestionnaireStep({
 
   return (
     <ScrollView
+      style={{ flex: 1 }}
       contentContainerStyle={[
-        styles.stepContainer,
-        { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 },
+        styles.scrollStepContainer,
+        { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 32 },
       ]}
       keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
     >
       <BackBtn onPress={onBack} />
       <View style={{ alignItems: "center", marginBottom: 20 }}>
@@ -520,10 +527,12 @@ function LastPeriodStep({
 
   return (
     <ScrollView
+      style={{ flex: 1 }}
       contentContainerStyle={[
-        styles.stepContainer,
-        { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 },
+        styles.scrollStepContainer,
+        { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 32 },
       ]}
+      showsVerticalScrollIndicator={false}
     >
       <BackBtn onPress={onBack} />
       <View style={{ alignItems: "center", marginBottom: 24 }}>
@@ -603,7 +612,7 @@ export default function ResetupOnboardingScreen() {
         setCycleLength(profile.cycleLength || 28);
         // Pre-fill goals from saved healthGoals, or derive from flags if goals not set
         if (profile.healthGoals && profile.healthGoals.length > 0) {
-          setGoals(profile.healthGoals);
+          setGoals(profile.healthGoals.filter((goal) => goal !== "ttc"));
         } else {
           const derived: string[] = ["track_cycle"];
           if (profile.hasPCOS || profile.hasEndometriosis) derived.push("manage_symptoms");
@@ -631,31 +640,22 @@ export default function ResetupOnboardingScreen() {
       // Infer internal flags from symptom answers — not shown to user as condition names
       const { hasEndometriosis, hasPCOS } = inferFlags(goals, symptomAnswers);
 
-      // Preserve existing profile data (id, dateOfBirth, createdAt)
-      // and only overwrite the fields the user just updated.
-      const updatedProfile: UserProfile = {
-        id: existingProfile?.id ?? generateId(),
-        name: name.trim() || "Friend",
-        dateOfBirth: existingProfile?.dateOfBirth ?? "",
+      const updatedProfile = buildResetupProfile({
+        existingProfile,
+        name,
+        goals,
         cycleLength,
-        periodLength: existingProfile?.periodLength ?? 5,
-        lastPeriodStart: lastPeriodIso,
-        healthGoals: goals,
+        lastPeriodIso,
         hasPCOS,
         hasEndometriosis,
-        createdAt: existingProfile?.createdAt ?? new Date().toISOString(),
-      };
-
-      await storage.setUserProfile(updatedProfile);
-      await saveOnboardingCycleProfile({
-        userId: updatedProfile.id,
-        lastPeriodStartDate: lastPeriodIso,
-        averageCycleLength: cycleLength,
-        averagePeriodLength: updatedProfile.periodLength,
+        generateId,
       });
-
-      // Return to the main app — logs and screenings are untouched
-      (navigation as any).replace("Main");
+      await executeResetup({
+        profile: updatedProfile,
+        storageApi: storage,
+        saveCycleProfile: saveOnboardingCycleProfile,
+        navigation: navigation as any,
+      });
     } catch (e) {
       console.error("[ResetupOnboarding] error saving:", e);
       (navigation as any).replace("Main");
@@ -687,9 +687,7 @@ export default function ResetupOnboardingScreen() {
             selected={goals}
             onToggle={toggleGoal}
             onNext={() =>
-              goals.includes("ttc")
-                ? setStep("ttcnote")
-                : goals.includes("manage_symptoms")
+              goals.includes("manage_symptoms")
                 ? setStep("symptoms")
                 : setStep("cyclelength")
             }
@@ -709,7 +707,7 @@ export default function ResetupOnboardingScreen() {
             answers={symptomAnswers}
             onChange={(updates) => setSymptomAnswers((prev) => ({ ...prev, ...updates }))}
             onNext={() => setStep("cyclelength")}
-            onBack={() => goals.includes("ttc") ? setStep("ttcnote") : setStep("goals")}
+            onBack={() => setStep("goals")}
           />
         );
       case "cyclelength":
@@ -719,11 +717,7 @@ export default function ResetupOnboardingScreen() {
             onChange={setCycleLength}
             onNext={() => setStep("lastperiod")}
             onBack={() =>
-              goals.includes("manage_symptoms")
-                ? setStep("symptoms")
-                : goals.includes("ttc")
-                ? setStep("ttcnote")
-                : setStep("goals")
+              goals.includes("manage_symptoms") ? setStep("symptoms") : setStep("goals")
             }
           />
         );
@@ -758,6 +752,13 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 24,
     justifyContent: "space-between",
+  },
+  // Used as a ScrollView's contentContainerStyle instead of stepContainer —
+  // flex:1 + justifyContent:"space-between" fights the ScrollView's natural
+  // content sizing and can clip the last item / block scrolling.
+  scrollStepContainer: {
+    flexGrow: 1,
+    paddingHorizontal: 24,
   },
   stepCenter: {
     flex: 1,
@@ -810,11 +811,6 @@ const styles = StyleSheet.create({
   optionRowSelected: {
     borderColor: PINK,
     backgroundColor: "#FDF0F5",
-  },
-  optionEmoji: {
-    fontSize: 18,
-    width: 26,
-    textAlign: "center",
   },
   optionLabel: {
     flex: 1,

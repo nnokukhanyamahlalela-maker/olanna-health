@@ -40,34 +40,34 @@ const PAIN_SYMPTOM_IDS = ["cramps", "pelvic-heaviness", "deep-pelvic-pain", "pai
 // ─── Option definitions ───────────────────────────────────────────────────────
 
 const FLOW_OPTIONS = [
-  { id: "spotting", label: "Spotting", emoji: "🩸", tint: "#F9C4D7" },
-  { id: "light",    label: "Light",    emoji: "🩸", tint: "#F4A0BF" },
-  { id: "medium",   label: "Medium",   emoji: "🩸", tint: "#E8739E" },
-  { id: "heavy",    label: "Heavy",    emoji: "🩸", tint: "#C2185B" },
+  { id: "spotting", label: "Spotting", tint: "#F9C4D7" },
+  { id: "light",    label: "Light",    tint: "#F4A0BF" },
+  { id: "medium",   label: "Medium",   tint: "#E8739E" },
+  { id: "heavy",    label: "Heavy",    tint: "#C2185B" },
 ] as const;
 
 const MOOD_OPTIONS = [
-  { id: "happy",     label: "Happy",     emoji: "😊" },
-  { id: "calm",      label: "Calm",      emoji: "😌" },
-  { id: "anxious",   label: "Anxious",   emoji: "😟" },
-  { id: "sad",       label: "Sad",       emoji: "😢" },
-  { id: "irritable", label: "Irritable", emoji: "😤" },
-  { id: "energetic", label: "Energetic", emoji: "⚡" },
+  { id: "happy",     label: "Happy" },
+  { id: "calm",      label: "Calm" },
+  { id: "anxious",   label: "Anxious" },
+  { id: "sad",       label: "Sad" },
+  { id: "irritable", label: "Irritable" },
+  { id: "energetic", label: "Energetic" },
 ] as const;
 
 const PAIN_OPTIONS = [
-  { id: "none",     label: "None",     emoji: "✅", symptoms: ["pain-none"] as string[] },
-  { id: "mild",     label: "Mild",     emoji: "😕", symptoms: ["cramps"] },
-  { id: "moderate", label: "Moderate", emoji: "😣", symptoms: ["cramps", "pelvic-heaviness"] },
-  { id: "severe",   label: "Severe",   emoji: "😖", symptoms: ["cramps", "pelvic-heaviness", "deep-pelvic-pain"] },
+  { id: "none",     label: "None",     symptoms: ["pain-none"] as string[] },
+  { id: "mild",     label: "Mild",     symptoms: ["cramps"] },
+  { id: "moderate", label: "Moderate", symptoms: ["cramps", "pelvic-heaviness"] },
+  { id: "severe",   label: "Severe",   symptoms: ["cramps", "pelvic-heaviness", "deep-pelvic-pain"] },
 ] as const;
 
 const ENERGY_OPTIONS = [
-  { id: 1, label: "Very Low",  emoji: "😴" },
-  { id: 2, label: "Low",       emoji: "🥱" },
-  { id: 3, label: "Medium",    emoji: "🙂" },
-  { id: 4, label: "High",      emoji: "😄" },
-  { id: 5, label: "Very High", emoji: "🚀" },
+  { id: 1, label: "Very Low" },
+  { id: 2, label: "Low" },
+  { id: 3, label: "Medium" },
+  { id: 4, label: "High" },
+  { id: 5, label: "Very High" },
 ] as const;
 
 // ─── Chip icon components (SVG, drawn in the same flat style as SymptomCharacter)
@@ -534,7 +534,7 @@ export function QuickLogSheet({ visible, domain, onDismiss, onSaved, prefill }: 
             <ActivityIndicator color="#fff" size="small" />
           ) : (
             <Text style={styles.saveBtnText}>
-              {saved ? "Logged ✓" : "Log it"}
+              {saved ? "Logged" : "Log it"}
             </Text>
           )}
         </Pressable>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { View, StyleSheet, Dimensions, AccessibilityInfo } from "react-native";
-import Svg, { Path, Circle, Defs, RadialGradient, Stop } from "react-native-svg";
+import Svg, { Path, Circle } from "react-native-svg";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -87,19 +87,11 @@ export function CycleHeroWheel({ phase, currentDay, cycleLength }: CycleHeroWhee
     <View style={styles.container}>
       <AnimatedView style={[styles.wheelWrapper, animatedStyle]}>
         <Svg width={WHEEL_SIZE} height={WHEEL_SIZE} viewBox={`0 0 ${WHEEL_SIZE} ${WHEEL_SIZE}`}>
-          <Defs>
-            <RadialGradient id="haloGlow" cx="50%" cy="50%" r="50%">
-              <Stop offset="0%" stopColor="transparent" />
-              <Stop offset="85%" stopColor={wheelColors.inactive as string} />
-              <Stop offset="100%" stopColor={wheelColors.baseHalo as string} />
-            </RadialGradient>
-          </Defs>
-
           <Circle
             cx={WHEEL_SIZE / 2}
             cy={WHEEL_SIZE / 2}
             r={WHEEL_SIZE / 2 - 12}
-            fill="url(#haloGlow)"
+            fill={wheelColors.inactive as string}
             stroke={wheelColors.baseHalo as string}
             strokeWidth={1.5}
           />

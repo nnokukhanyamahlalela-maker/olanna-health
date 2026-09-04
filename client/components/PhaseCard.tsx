@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255, 255, 255, 0.45)",
   },
   iconHalo: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     borderRadius: 40,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.45,

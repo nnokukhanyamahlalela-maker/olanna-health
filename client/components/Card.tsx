@@ -6,11 +6,11 @@ import Animated, {
   withSpring,
   WithSpringConfig,
 } from "react-native-reanimated";
-import { BlurView } from "expo-blur";
 
 import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing } from "@/constants/theme";
+import { NavySurfaceProvider } from "@/contexts/SurfaceToneContext";
 
 interface CardProps {
   title?: string;
@@ -53,41 +53,39 @@ export function Card({
   };
 
   // QA: Dark mode readability - adjust glass fill and border
-  const cardBackground = isDark 
-    ? "rgba(45, 45, 55, 0.85)" 
-    : "rgba(255, 255, 255, 0.7)";
-  const cardBorder = isDark
-    ? "rgba(255, 255, 255, 0.12)"
-    : "rgba(255, 255, 255, 0.4)";
+  const cardBackground = isDark ? "#172A46" : "#FFF4E6";
+  const cardBorder = isDark ? "#314362" : "#D7CBE3";
 
   return (
-    <AnimatedPressable
-      onPress={onPress}
-      onPressIn={handlePressIn}
-      onPressOut={handlePressOut}
-      style={[
-        styles.card, 
-        { backgroundColor: cardBackground, borderColor: cardBorder, borderWidth: 1 },
-        animatedStyle, 
-        style
-      ]}
-    >
-      <BlurView intensity={isDark ? 24 : 16} tint={isDark ? "dark" : "light"} style={styles.blurContainer}>
-        <View style={styles.cardContent}>
-          {title ? (
-            <ThemedText type="h4" style={styles.cardTitle}>
-              {title}
-            </ThemedText>
-          ) : null}
-          {description ? (
-            <ThemedText type="small" style={styles.cardDescription}>
-              {description}
-            </ThemedText>
-          ) : null}
-          {children}
+    <NavySurfaceProvider onNavy={false}>
+      <AnimatedPressable
+        onPress={onPress}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
+        style={[
+          styles.card,
+          { backgroundColor: cardBackground, borderColor: cardBorder, borderWidth: 1 },
+          animatedStyle,
+          style
+        ]}
+      >
+        <View style={styles.blurContainer}>
+          <View style={styles.cardContent}>
+            {title ? (
+              <ThemedText type="h4" style={styles.cardTitle}>
+                {title}
+              </ThemedText>
+            ) : null}
+            {description ? (
+              <ThemedText type="small" style={styles.cardDescription}>
+                {description}
+              </ThemedText>
+            ) : null}
+            {children}
+          </View>
         </View>
-      </BlurView>
-    </AnimatedPressable>
+      </AnimatedPressable>
+    </NavySurfaceProvider>
   );
 }
 
@@ -95,7 +93,7 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: 20,
     overflow: "hidden",
-    backgroundColor: "rgba(255, 255, 255, 0.7)",
+    backgroundColor: "#FFF4E6",
   },
   blurContainer: {
     flex: 1,

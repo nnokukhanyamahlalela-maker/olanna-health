@@ -44,25 +44,25 @@ export interface ThemeColors {
 }
 
 export const lightTheme: ThemeColors = {
-  background: "#FFF7FA",
-  surface: "#FFFFFF",
-  surfaceElevated: "#FFFFFF",
+  background: "#172A46",
+  surface: "#FFF4E6",
+  surfaceElevated: "#E8E0F4",
   
-  textPrimary: "#26215C",
-  textSecondary: "#4A3345",
-  textTertiary: "#5A4550",
-  textOnGradient: "#FFFFFF",
+  textPrimary: "#FFF4E6",
+  textSecondary: "#D9D0E3",
+  textTertiary: "#AAA5B9",
+  textOnGradient: "#FFF4E6",
   
-  accent: "#F6BFD3",
-  accentSoft: "#FBE3EC",
+  accent: "#C9654B",
+  accentSoft: "#FFF0E4",
   
-  divider: "rgba(58, 47, 53, 0.08)",
+  divider: "#314362",
   overlay: "rgba(0, 0, 0, 0.4)",
   
   glass: {
-    fill: "rgba(255, 255, 255, 0.72)",
-    border: "rgba(255, 255, 255, 0.55)",
-    solidFallback: "#FFFFFF",
+    fill: "#FFF4E6",
+    border: "#D7CBE3",
+    solidFallback: "#FFF4E6",
   },
   
   cycleWheel: {
@@ -72,13 +72,13 @@ export const lightTheme: ThemeColors = {
     glow: "rgba(246, 191, 211, 0.35)",
   },
   
-  gradientStops: ["#FF9A6B", "#FF3F9E", "#F7B0C8", "#E7C2E8"] as const,
-  gradientOverlay: "rgba(255, 255, 255, 0.22)",
+  gradientStops: ["#C9654B", "#C9654B", "#C9654B", "#C9654B"] as const,
+  gradientOverlay: "transparent",
   
   statusBar: "light",
   
-  phaseMenstrual: "#E7B4B8",
-  phaseFollicular: "#DDE5DC",
-  phaseOvulatory: "#E6D2A8",
-  phaseLuteal: "#D6CEDD",
+  phaseMenstrual: "#B8B0D9",
+  phaseFollicular: "#E7A477",
+  phaseOvulatory: "#C9654B",
+  phaseLuteal: "#71C4B1",
 };

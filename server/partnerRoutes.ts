@@ -37,6 +37,20 @@ function hashCode(code: string): string {
   return crypto.createHash("sha256").update(code.toUpperCase()).digest("hex");
 }
 
+/**
+ * Builds a shareable link that deep-links a partner straight to the accept
+ * screen with the invite code pre-filled (see App.tsx's `linking` config).
+ * Uses the same forwarded-proto/host derivation as the Expo web landing page
+ * so it resolves correctly behind Replit's proxy in both dev and prod.
+ */
+function buildInviteLink(req: Request, code: string): string {
+  const forwardedProto = req.header("x-forwarded-proto");
+  const protocol = forwardedProto || req.protocol || "https";
+  const forwardedHost = req.header("x-forwarded-host");
+  const host = forwardedHost || req.get("host");
+  return `${protocol}://${host}/partner/accept?code=${code}`;
+}
+
 function generateToken(): string {
   return crypto.randomBytes(48).toString("hex");
 }
@@ -118,7 +132,9 @@ export function registerPartnerRoutes(app: Express): void {
 
       await logAudit(deviceId, "PARTNER_INVITE_CREATED");
 
-      res.json({ inviteCode: code, expiresAt: expiresAt.toISOString() });
+      const inviteLink = buildInviteLink(req, code);
+
+      res.json({ inviteCode: code, inviteLink, expiresAt: expiresAt.toISOString() });
     } catch (err) {
       console.error("Partner invite error:", err);
       res.status(500).json({ error: "Failed to create invite" });

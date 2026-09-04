@@ -121,7 +121,7 @@ export const phaseConfig: Record<Phase, PhaseConfig> = {
     startDay: 0,
     endDay: 0,
     aboutText:
-      "Your expected period date has passed. This is often perfectly normal — stress, sleep, or hormonal shifts can all affect timing.",
+      "Your expected period date has passed. This is often perfectly normal. Stress, sleep, or hormonal shifts can all affect timing.",
   },
 };
 

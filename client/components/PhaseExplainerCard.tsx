@@ -7,7 +7,6 @@
 
 import React from "react";
 import { View, StyleSheet } from "react-native";
-import { BlurView } from "expo-blur";
 
 import { ThemedText } from "@/components/ThemedText";
 import { Phase, phaseConfig } from "@/constants/phaseConfig";
@@ -49,7 +48,7 @@ const phaseContent: Record<PhaseId, PhaseContent> = {
       "Clearer skin and better mood",
       "Increased creativity and focus",
     ],
-    tryThis: "Start new projects—your brain is primed for planning.",
+    tryThis: "Start new projects. Your brain is primed for planning.",
   },
   ovulatory: {
     phaseName: "Ovulation",
@@ -99,7 +98,7 @@ export function PhaseExplainerCard({ phaseId }: PhaseExplainerCardProps) {
 
   return (
     <View style={styles.wrapper}>
-      <BlurView intensity={40} tint="light" style={styles.card}>
+      <View style={styles.card}>
         <View style={styles.cardInner}>
           {/* Header */}
           <View style={styles.header}>
@@ -143,7 +142,7 @@ export function PhaseExplainerCard({ phaseId }: PhaseExplainerCardProps) {
             </View>
           ) : null}
         </View>
-      </BlurView>
+      </View>
     </View>
   );
 }
@@ -160,10 +159,10 @@ const styles = StyleSheet.create({
   },
   cardInner: {
     padding: Spacing.lg,
-    backgroundColor: "rgba(255,255,255,0.28)",
+    backgroundColor: "#FFF4E6",
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.35)",
+    borderColor: "#D7CBE3",
   },
   header: {
     flexDirection: "row",
@@ -172,9 +171,9 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.lg,
   },
   title: {
-    fontFamily: "Poppins_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     fontSize: 22,
-    color: "rgba(60,50,70,0.95)",
+    color: "#172A46",
   },
   phaseBadge: {
     paddingHorizontal: 12,

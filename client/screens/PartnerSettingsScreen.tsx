@@ -6,6 +6,7 @@ import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import * as Clipboard from "expo-clipboard";
 
 import { ThemedText } from "@/components/ThemedText";
 import { AppGradient } from "@/components/AppGradient";
@@ -66,7 +67,9 @@ export default function PartnerSettingsScreen() {
   const [status, setStatus] = useState<PartnerStatus>({ status: "none" });
   const [settings, setSettings] = useState<SharingSettings>(DEFAULT_SETTINGS);
   const [inviteCode, setInviteCode] = useState<string | null>(null);
+  const [inviteLink, setInviteLink] = useState<string | null>(null);
   const [inviteExpiry, setInviteExpiry] = useState<string | null>(null);
+  const [linkCopied, setLinkCopied] = useState(false);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState(false);
   const [showPrivacyNotice, setShowPrivacyNotice] = useState(false);
@@ -136,6 +139,7 @@ export default function PartnerSettingsScreen() {
       if (res.ok) {
         const data = await res.json();
         setInviteCode(data.inviteCode);
+        setInviteLink(data.inviteLink ?? null);
         setInviteExpiry(data.expiresAt);
         setStatus({ status: "pending", expiresAt: data.expiresAt });
       } else {
@@ -150,12 +154,21 @@ export default function PartnerSettingsScreen() {
   const handleShareCode = async () => {
     if (!inviteCode) return;
     try {
-      await Share.share({
-        message: `Join me on Olanna Health! Enter this code in Partner Mode: ${inviteCode}`,
-      });
+      const message = inviteLink
+        ? `Join me on Olanna Health! Tap the link to link up, or enter this code in Partner Mode: ${inviteCode}\n\n${inviteLink}`
+        : `Join me on Olanna Health! Enter this code in Partner Mode: ${inviteCode}`;
+      await Share.share({ message });
     } catch {
       Alert.alert("Error", "Unable to share the invite code.");
     }
+  };
+
+  const handleCopyLink = async () => {
+    if (!inviteLink) return;
+    await Clipboard.setStringAsync(inviteLink);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setLinkCopied(true);
+    setTimeout(() => setLinkCopied(false), 2000);
   };
 
   const handleToggle = async (key: string, value: boolean) => {
@@ -303,7 +316,7 @@ export default function PartnerSettingsScreen() {
             >
               <Feather name="send" size={18} color="#fff" />
               <ThemedText type="body" style={{ color: "#fff", fontWeight: "600" }}>
-                Generate Invite Code
+                Generate Invite
               </ThemedText>
             </Pressable>
           </View>
@@ -317,6 +330,28 @@ export default function PartnerSettingsScreen() {
             <ThemedText type="h2" style={{ color: theme.text, letterSpacing: 6, textAlign: "center" }}>
               {inviteCode}
             </ThemedText>
+            {inviteLink ? (
+              <Pressable
+                testID="button-copy-link"
+                onPress={handleCopyLink}
+                style={({ pressed }) => [
+                  styles.linkRow,
+                  {
+                    backgroundColor: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.03)",
+                    borderColor: isDark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.08)",
+                    opacity: pressed ? 0.8 : 1,
+                  },
+                ]}
+              >
+                <Feather name={linkCopied ? "check" : "link"} size={14} color={theme.textSecondary} />
+                <ThemedText type="small" numberOfLines={1} style={{ color: theme.textSecondary, flex: 1 }}>
+                  {inviteLink.replace(/^https?:\/\//, "")}
+                </ThemedText>
+                <ThemedText type="small" style={{ color: theme.primary, fontWeight: "600" }}>
+                  {linkCopied ? "Copied" : "Copy"}
+                </ThemedText>
+              </Pressable>
+            ) : null}
             <Pressable
               testID="button-share-code"
               onPress={handleShareCode}
@@ -419,7 +454,7 @@ export default function PartnerSettingsScreen() {
               >
                 <Feather name="eye" size={18} color={theme.primary} />
                 <ThemedText type="body" style={{ color: theme.primary, fontWeight: "600" }}>
-                  Preview What Your Partner Sees
+                  Preview Partner View
                 </ThemedText>
               </Pressable>
             </View>
@@ -468,23 +503,23 @@ export default function PartnerSettingsScreen() {
         onRequestClose={() => setShowPrivacyNotice(false)}
       >
         <View style={styles.modalOverlay}>
-          <View style={[styles.modalCard, { backgroundColor: theme.background }]}>
+          <View style={[styles.modalCard, { backgroundColor: "#FFF4E6" }]}>
             <ScrollView
               style={{ flexGrow: 0 }}
               contentContainerStyle={{ gap: Spacing.md, paddingBottom: Spacing.sm }}
               showsVerticalScrollIndicator={false}
               bounces={false}
             >
-              <View style={[styles.modalIconRow, { backgroundColor: theme.primary + "15" }]}>
-                <Feather name="shield" size={22} color={theme.primary} />
+              <View style={[styles.modalIconRow, { backgroundColor: "#E8E0F4" }]}>
+                <Feather name="shield" size={22} color="#3E8F82" />
               </View>
 
-              <ThemedText type="h4" style={[styles.modalTitle, { color: theme.text }]}>
+              <ThemedText type="h4" style={[styles.modalTitle, { color: "#26215C" }]}>
                 Before you share with a partner
               </ThemedText>
 
-              <ThemedText type="body" style={[styles.modalBody, { color: theme.textSecondary }]}>
-                Partner Mode sends a limited snapshot to Olanna's server so your partner can read it securely. Here is exactly what that snapshot may contain — you control each item individually after setup:
+              <ThemedText type="body" style={[styles.modalBody, { color: "#4A4580" }]}>
+                Partner Mode sends a limited snapshot to Olanna's server so your partner can read it securely. Here is exactly what that snapshot may contain. You control each item individually after setup:
               </ThemedText>
 
               <View style={styles.modalList}>
@@ -498,24 +533,24 @@ export default function PartnerSettingsScreen() {
                   { icon: "heart"     as const, text: "Supportive tips for your partner" },
                 ].map(({ icon, text }) => (
                   <View key={icon} style={styles.modalListRow}>
-                    <Feather name={icon} size={14} color={theme.primary} style={{ marginTop: 3, flexShrink: 0 }} />
-                    <ThemedText type="small" style={[styles.modalListText, { color: theme.textSecondary }]}>
+                    <Feather name={icon} size={14} color="#3E8F82" style={{ marginTop: 3, flexShrink: 0 }} />
+                    <ThemedText type="small" style={[styles.modalListText, { color: "#4A4580" }]}>
                       {text}
                     </ThemedText>
                   </View>
                 ))}
               </View>
 
-              <View style={[styles.modalNote, { backgroundColor: theme.primary + "10", borderColor: theme.primary + "25" }]}>
-                <ThemedText type="small" style={{ color: theme.textSecondary, lineHeight: 19 }}>
-                  <ThemedText type="small" style={{ fontWeight: "700", color: theme.text }}>What is never shared: </ThemedText>
+              <View style={[styles.modalNote, { backgroundColor: "#E8E0F4", borderColor: "#D7CBE3" }]}>
+                <ThemedText type="small" style={{ color: "#4A4580", lineHeight: 19 }}>
+                  <ThemedText type="small" style={{ fontWeight: "700", color: "#26215C" }}>What is never shared: </ThemedText>
                   your full symptom logs, pain records, body-map data, diagnosis details, notes, or any other health record. Only the snapshot fields above are ever sent.
                 </ThemedText>
               </View>
 
-              <View style={[styles.modalNote, { backgroundColor: theme.primary + "10", borderColor: theme.primary + "25" }]}>
-                <ThemedText type="small" style={{ color: theme.textSecondary, lineHeight: 19 }}>
-                  <ThemedText type="small" style={{ fontWeight: "700", color: theme.text }}>Not shared with third parties: </ThemedText>
+              <View style={[styles.modalNote, { backgroundColor: "#E8E0F4", borderColor: "#D7CBE3" }]}>
+                <ThemedText type="small" style={{ color: "#4A4580", lineHeight: 19 }}>
+                  <ThemedText type="small" style={{ fontWeight: "700", color: "#26215C" }}>Not shared with third parties: </ThemedText>
                   this snapshot is stored only on Olanna's server for your partner to read. It is never sold, shared with advertisers, or passed to any third party. You can revoke access instantly at any time.
                 </ThemedText>
               </View>
@@ -524,13 +559,13 @@ export default function PartnerSettingsScreen() {
             <View style={[styles.modalButtons, { marginTop: Spacing.md }]}>
               <Pressable
                 onPress={() => setShowPrivacyNotice(false)}
-                style={[styles.modalCancelBtn, { borderColor: theme.border }]}
+                style={[styles.modalCancelBtn, { borderColor: "#948FC8" }]}
               >
-                <ThemedText type="body" style={{ color: theme.textSecondary }}>Cancel</ThemedText>
+                <ThemedText type="body" style={{ color: "#26215C" }}>Cancel</ThemedText>
               </Pressable>
               <Pressable
                 onPress={handleGenerateInviteConfirmed}
-                style={[styles.modalConfirmBtn, { backgroundColor: theme.primary }]}
+                style={[styles.modalConfirmBtn, { backgroundColor: "#D85A30" }]}
               >
                 <ThemedText type="body" style={{ color: "#fff", fontWeight: "600" }}>I understand, continue</ThemedText>
               </Pressable>
@@ -578,6 +613,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: Spacing.sm,
     paddingVertical: 14,
+    paddingHorizontal: Spacing.lg,
     borderRadius: BorderRadius.lg,
   },
   shareButton: {
@@ -589,12 +625,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
     borderRadius: BorderRadius.lg,
   },
+  linkRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.sm,
+    width: "100%",
+    paddingVertical: 10,
+    paddingHorizontal: Spacing.md,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+  },
   secondaryButton: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: Spacing.sm,
     paddingVertical: 14,
+    paddingHorizontal: Spacing.lg,
     borderRadius: BorderRadius.lg,
     borderWidth: 1.5,
   },

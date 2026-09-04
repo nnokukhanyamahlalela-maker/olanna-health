@@ -1,6 +1,5 @@
 import React from "react";
-import { Pressable, Text, StyleSheet, ViewStyle, Platform, View } from "react-native";
-import { BlurView } from "expo-blur";
+import { Pressable, Text, StyleSheet, ViewStyle, View } from "react-native";
 import { DS } from "@/constants/designSystem";
 
 type Props = {
@@ -11,46 +10,21 @@ type Props = {
 };
 
 export function GlassPill({ label, active = false, onPress, style }: Props) {
-  const activeBg = "rgba(255,79,163,0.90)";
-  const inactiveBg = "rgba(255,255,255,0.30)";
-
-  if (Platform.OS === "web") {
-    return (
-      <Pressable onPress={onPress} style={({ pressed }) => [{ opacity: pressed ? 0.9 : 1 }, style]}>
-        <View
-          style={[
-            styles.pill,
-            {
-              backgroundColor: active ? activeBg : inactiveBg,
-              borderColor: active ? "rgba(255,255,255,0.30)" : "rgba(255,255,255,0.55)",
-            },
-          ]}
-        >
-          <Text style={[styles.text, { color: active ? DS.colors.white : DS.colors.subtext }]}>
-            {label}
-          </Text>
-        </View>
-      </Pressable>
-    );
-  }
-
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [{ opacity: pressed ? 0.9 : 1 }, style]}>
-      <BlurView
-        intensity={18}
-        tint="light"
+      <View
         style={[
           styles.pill,
           {
-            backgroundColor: active ? activeBg : inactiveBg,
-            borderColor: active ? "rgba(255,255,255,0.30)" : "rgba(255,255,255,0.55)",
+            backgroundColor: active ? DS.colors.accent : DS.colors.gradient.lilac,
+            borderColor: active ? DS.colors.accent : "#D7CBE3",
           },
         ]}
       >
         <Text style={[styles.text, { color: active ? DS.colors.white : DS.colors.subtext }]}>
           {label}
         </Text>
-      </BlurView>
+      </View>
     </Pressable>
   );
 }

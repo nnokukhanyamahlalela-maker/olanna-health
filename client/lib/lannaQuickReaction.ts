@@ -152,7 +152,7 @@ export function buildLannaReaction(
       const pastStreak = pastHighPainStreak(recentLogs);
       const totalStreak = pastStreak + 1; // +1 for today
       if (totalStreak >= 3) {
-        return `This is the third day in a row you've logged high pain. That's worth noting — your summary is building.`;
+        return `This is the third day in a row you've logged high pain. That's worth noting. Your summary is building.`;
       }
       if (totalStreak === 2) {
         return "You've logged pain two days in a row. Lanna's keeping track.";
@@ -164,14 +164,14 @@ export function buildLannaReaction(
   const freqSymptom = frequentSymptom(recentLogs, domain);
   if (freqSymptom) {
     const phaseLabel = currentPhase ? `this ${currentPhase} phase` : "this phase";
-    return `You've been logging ${freqSymptom} a lot ${phaseLabel}. Lanna's noticed a pattern — check your Check-In.`;
+    return `You've been logging ${freqSymptom} a lot ${phaseLabel}. Lanna's noticed a pattern. Check your Check-In.`;
   }
 
   // ── 3. Repeated low energy ───────────────────────────────────────────────────
   if (domain === "energy" && log.energy !== undefined && log.energy <= 2) {
     const pastDays = pastLowEnergyDays(recentLogs);
     if (pastDays >= 2) {
-      return "Low energy logged again. Your pattern is building — check your summary when you're ready.";
+      return "Low energy logged again. Your pattern is building. Check your summary when you're ready.";
     }
   }
 

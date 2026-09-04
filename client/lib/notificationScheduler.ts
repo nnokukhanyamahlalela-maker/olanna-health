@@ -101,7 +101,7 @@ export async function fireThresholdPatternAlert(conditionId: string): Promise<vo
 
     await fireImmediateNotification({
       notificationId: `olanna_threshold_${conditionId}`,
-      title: "Something worth a look 🌿",
+      title: "Something worth a look",
       body: "Lanna noticed a pattern in your recent logs. Might be worth mentioning to your provider.",
       data: { screen: "LannaCheckIn", conditionId },
       relaxedQuietHours: true,
@@ -142,7 +142,7 @@ export async function maybeScheduleFertileWindowAlert(
 
     await scheduleLocalNotification({
       notificationId: "olanna_fertile_window",
-      title: "Your fertile window is opening 🌿",
+      title: "Your fertile window is opening",
       body:  "Your most fertile days are beginning. Check your dashboard for details.",
       fireAt: daysFromNowAt(Math.max(0, daysUntilFertile), 9),
       data:   { screen: "Home" },
@@ -182,7 +182,7 @@ export async function maybeSchedulePhaseReminder(
     if (recentCount >= 5) {
       await scheduleLocalNotification({
         notificationId: ID,
-        title: "Your data is building up nicely 🌱",
+        title: "Your data is building up nicely",
         body: "Logging regularly makes the picture so much clearer. Keep going.",
         fireAt: daysFromNowAt(7, 9),
         data: { screen: "CheckIn" },
@@ -193,16 +193,16 @@ export async function maybeSchedulePhaseReminder(
     const phase = cycleData?.phase ?? "follicular";
 
     let title = "Want to log how you're feeling today?";
-    let body  = "No pressure — even a quick note helps Lanna build a clearer picture. 🌿";
+    let body  = "No pressure. Even a quick note helps Lanna build a clearer picture.";
     let daysOut = 3;
 
     if (phase === "luteal") {
-      title   = "How are you feeling this week? 🌙";
+      title   = "How are you feeling this week?";
       body    = "This part of your cycle can feel heavier. Worth noting if it does.";
       daysOut = 2;
     } else if (phase === "menstrual") {
-      title   = "A gentle check-in 🌸";
-      body    = "Want to note how today's feeling? No rush — whenever you're ready.";
+      title   = "A gentle check-in";
+      body    = "Want to note how today's feeling? No rush. Do it whenever you're ready.";
       daysOut = 1;
     }
 
@@ -225,31 +225,31 @@ export async function maybeSchedulePhaseReminder(
 /** milestoneKey → notification copy (all bodies ≤15 words) */
 const MILESTONE_COPY: Record<string, { title: string; body: string }> = {
   firstlog: {
-    title: "First log saved ✨",
+    title: "First log saved",
     body:  "Good start. The more you log, the clearer the picture becomes.",
   },
   "7days": {
-    title: "A week of data 🌱",
-    body:  "Seven days in — patterns start to emerge around here.",
+    title: "A week of data",
+    body:  "Seven days in. Patterns start to emerge around here.",
   },
   "14days": {
     title: "Two weeks tracked",
     body:  "A fortnight of logs. You're building something genuinely useful.",
   },
   "28days": {
-    title: "One month of data ✨",
+    title: "One month of data",
     body:  "A full month logged. Your cycle history is really taking shape.",
   },
   "1cycle": {
-    title: "First full cycle tracked 🌸",
+    title: "First full cycle tracked",
     body:  "One complete cycle. Lanna can start spotting patterns now.",
   },
   "2cycles": {
     title: "Two cycles logged",
-    body:  "Two cycles gives a real baseline — your Health Summary is worth updating.",
+    body:  "Two cycles gives a real baseline. Your Health Summary is worth updating.",
   },
   "3cycles": {
-    title: "Three cycles of data ✨",
+    title: "Three cycles of data",
     body:  "Enough for a provider to see genuine patterns. Well done for sticking with it.",
   },
 };
@@ -334,7 +334,7 @@ export async function maybeScheduleLapsedUserNudge(
 
     await scheduleLocalNotification({
       notificationId: "olanna_lapsed_user",
-      title: "Whenever you're ready 💙",
+      title: "Whenever you're ready",
       body:  "Your cycle data is still here, exactly where you left it.",
       fireAt: tomorrowAt(10),
       data: { screen: "Home" },
@@ -367,7 +367,7 @@ export async function maybeScheduleHealthSummaryReminder(
 
     await scheduleLocalNotification({
       notificationId: "olanna_summary_refresh",
-      title: "Good time to refresh your Health Summary 📋",
+      title: "Good time to refresh your Health Summary",
       body:  "Your data has been building. Worth updating before your next appointment.",
       fireAt: tomorrowAt(9),
       data: { screen: "HealthSummary" },

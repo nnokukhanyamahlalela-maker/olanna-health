@@ -53,18 +53,18 @@ export const ONBOARDING_GRADIENT = {
 };
 
 export const BRAND_COLORS = {
-  peach: "#FFDAB3",
-  pink: "#FFB5C5",
-  lilac: "#E8C4E8",
-  lavender: "#D4B8E8",
-  hotPink: "#E85A9C",
-  softPink: "#F6BFD3",
-  white: "#FFFFFF",
-  textPrimary: "#26215C",
-  textSecondary: "#4A3345",
-  glassWhite: "rgba(255,255,255,0.25)",
-  glassBorder: "rgba(255,255,255,0.4)",
-  glassSelected: "rgba(255,255,255,0.9)",
+  peach: "#FFF0E4",
+  pink: "#C9654B",
+  lilac: "#E8E0F4",
+  lavender: "#B8B0D9",
+  hotPink: "#A94E39",
+  softPink: "#FFF0E4",
+  white: "#FFF4E6",
+  textPrimary: "#172A46",
+  textSecondary: "#52617A",
+  glassWhite: "#FFF4E6",
+  glassBorder: "#D7CBE3",
+  glassSelected: "#FFF4E6",
 };
 
 export const CAROUSEL_SCREENS = [

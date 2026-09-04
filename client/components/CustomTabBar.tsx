@@ -8,6 +8,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import Svg, { Path, Circle, Rect, Line } from "react-native-svg";
+import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 
 import { useLotusCycle } from "@/hooks/useLotusCycle";
@@ -16,8 +17,8 @@ import { Phase } from "@/constants/phaseConfig";
 import { storage } from "@/lib/storage";
 import { useFocusEffect } from "@react-navigation/native";
 
-export const TAB_BAR_HEIGHT = 64;
-export const TAB_BAR_TOTAL_HEIGHT = 88;
+export const TAB_BAR_HEIGHT = 76;
+export const TAB_BAR_TOTAL_HEIGHT = 100;
 
 const INACTIVE_COLOR = "#9490C8";
 const INACTIVE_LABEL = "#9490C8";
@@ -241,6 +242,16 @@ function TabIcon({
   color: string;
   size: number;
 }) {
+  const featherNames: Record<string, React.ComponentProps<typeof Feather>["name"]> = {
+    HomeTab: "circle",
+    CalendarTab: "calendar",
+    CheckInTab: "edit-3",
+    HealthTab: "heart",
+    LearnTab: "book-open",
+    ProfileTab: "user",
+  };
+  return <Feather name={featherNames[routeName] ?? "circle"} size={size} color={color} />;
+  /*
   switch (routeName) {
     case "HomeTab": return <CycleIcon color={color} size={size} />;
     case "CalendarTab": return <CalendarIcon color={color} size={size} />;
@@ -250,6 +261,7 @@ function TabIcon({
     case "ProfileTab": return <ProfileIcon color={color} size={size} />;
     default: return <Circle cx={size / 2} cy={size / 2} r={size / 4} fill={color} />;
   }
+  */
 }
 
 function useCurrentPhaseColor() {
@@ -371,13 +383,14 @@ export function CustomTabBar({ state, descriptors, navigation }: BottomTabBarPro
 
 const styles = StyleSheet.create({
   container: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: "#FAF8F3",
+    // Let the navigator reserve this space instead of rendering the bar over
+    // the scene. Screens can then end naturally above the tab bar on every
+    // device size, including the web preview.
+    width: "100%",
+    flexShrink: 0,
+    backgroundColor: "#FFF4E6",
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: "#D8D6F0",
+    borderTopColor: "#D7CBE3",
   },
   tabsRow: {
     flex: 1,
@@ -390,17 +403,18 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    paddingTop: 8,
-    gap: 3,
+    paddingTop: 6,
+    gap: 2,
   },
   iconPill: {
     width: 52,
-    height: 44,
+    height: 40,
     borderRadius: 26,
     alignItems: "center",
     justifyContent: "center",
   },
   label: {
+    fontFamily: "SpaceMono_400Regular",
     fontSize: 10,
     fontWeight: "500",
     letterSpacing: 0.1,

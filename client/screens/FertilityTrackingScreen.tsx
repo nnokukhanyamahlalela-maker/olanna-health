@@ -321,7 +321,7 @@ export default function FertilityTrackingScreen() {
   const renderBBTTab = () => (
     <Animated.View entering={FadeInDown.duration(300)}>
       <Button onPress={() => setShowBBTModal(true)} style={styles.addButton}>
-        Log Today's BBT
+        Log BBT
       </Button>
 
       <ThemedText type="h4" style={styles.sectionTitle}>Temperature History</ThemedText>
@@ -357,7 +357,7 @@ export default function FertilityTrackingScreen() {
   const renderMucusTab = () => (
     <Animated.View entering={FadeInDown.duration(300)}>
       <Button onPress={() => setShowMucusModal(true)} style={styles.addButton}>
-        Log Cervical Mucus
+        Log Mucus
       </Button>
 
       <ThemedText type="h4" style={styles.sectionTitle}>Mucus History</ThemedText>
@@ -395,7 +395,7 @@ export default function FertilityTrackingScreen() {
   const renderLHTab = () => (
     <Animated.View entering={FadeInDown.duration(300)}>
       <Button onPress={() => setShowLHModal(true)} style={styles.addButton}>
-        Log LH Test Result
+        Log LH Result
       </Button>
 
       <ThemedText type="h4" style={styles.sectionTitle}>Test History</ThemedText>

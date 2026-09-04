@@ -2,8 +2,8 @@
  * IntroLogo — plays the branded intro video on native (iOS/Android),
  * or shows an animated blossom splash on web.
  *
- * Native:  expo-video plays olanna-intro.mp4; navigates when the video ends.
- *          Falls back to navigating after 15 s if the video never fires playToEnd.
+ * Native:  expo-video plays olanna-intro.mp4 for five seconds, looping if needed.
+ *          Navigates immediately if the player enters an error state.
  * Web:     Animated SVG blossom on the gradient background; navigates after 3 s.
  */
 
@@ -64,7 +64,7 @@ function useIntroNavigation() {
 // ─── Native: full-screen video ────────────────────────────────────────────────
 
 const VIDEO_SOURCE  = require("@/assets/videos/olanna-intro.mp4");
-const FALLBACK_MS   = 15_000; // last-resort only; error listener handles failures fast
+const INTRO_DURATION_MS = 5_000;
 
 function NativeIntro() {
   const { doNavigate } = useIntroNavigation();
@@ -75,16 +75,16 @@ function NativeIntro() {
   const { useVideoPlayer, VideoView } = require("expo-video");
 
   const player = useVideoPlayer(VIDEO_SOURCE, (p: any) => {
-    p.loop  = false;
+    // The source clip is shorter than the desired intro duration, so loop it
+    // until the five-second timer completes.
+    p.loop  = true;
     p.muted = false;
     p.play();
   });
 
   useEffect(() => {
-    const endSub = player.addListener("playToEnd", () => { doNavigate(); });
-
     // Navigate immediately if the player enters an error state so the user
-    // is never stuck waiting for the full fallback timer on older devices.
+    // is never stuck waiting for the intro timer on older devices.
     // expo-video emits { status: string, error?: Error } as the event payload.
     const statusSub = player.addListener("statusChange", (event: any) => {
       if (event?.status === "error" || !!event?.error) {
@@ -92,12 +92,11 @@ function NativeIntro() {
       }
     });
 
-    // Last-resort timer — only fires if neither playToEnd nor statusChange
-    // ever triggers (e.g. a completely silent hang).
-    fallback.current = setTimeout(doNavigate, FALLBACK_MS);
+    // Keep the intro on screen for the full requested duration. The video
+    // loops automatically when its shorter source clip reaches the end.
+    fallback.current = setTimeout(doNavigate, INTRO_DURATION_MS);
 
     return () => {
-      endSub.remove();
       statusSub.remove();
       if (fallback.current) clearTimeout(fallback.current);
     };
@@ -221,7 +220,7 @@ function WebIntro() {
 
 const wStyles = StyleSheet.create({
   root:         { flex: 1, backgroundColor: "#C060A0", alignItems: "center", justifyContent: "center" },
-  colorOverlay: { ...StyleSheet.absoluteFillObject },
+  colorOverlay: { ...StyleSheet.absoluteFill },
   blossomWrap:  { alignItems: "center", justifyContent: "center", marginBottom: 64 },
   glowRing:     { position: "absolute", borderWidth: 2 },
   textWrap:     { position: "absolute", bottom: H * 0.18, left: 0, right: 0, alignItems: "center" },

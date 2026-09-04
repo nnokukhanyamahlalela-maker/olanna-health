@@ -1,5 +1,4 @@
 import React from "react";
-import { Platform } from "react-native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import LearnScreen from "@/screens/LearnScreen";
 import ArticleDetailScreen from "@/screens/ArticleDetailScreen";
@@ -23,12 +22,7 @@ export default function LearnStackNavigator() {
         name="Learn"
         component={LearnScreen}
         options={{
-          headerTitle: "Learn",
-          ...(Platform.OS === "ios" && {
-            headerLargeTitle: true,
-            headerLargeStyle: { backgroundColor: "transparent" },
-            headerTransparent: true,
-          }),
+          headerShown: false,
         }}
       />
       <Stack.Screen
