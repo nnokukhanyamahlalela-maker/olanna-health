@@ -108,6 +108,10 @@
     "typescript": "~6.0.3",
     "vitest": "^4.1.10"
   },
+  "optionalDependencies": {
+    "@img/sharp-darwin-arm64": "0.34.5",
+    "@img/sharp-libvips-darwin-arm64": "1.2.4"
+  },
   "private": true,
   "overrides": {
     "tar": "7.5.22",
