@@ -1,8 +1,9 @@
 import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import type { NavigatorScreenParams } from "@react-navigation/native";
 
 import HomeStackNavigator from "@/navigation/HomeStackNavigator";
-import CheckInStackNavigator from "@/navigation/CheckInStackNavigator";
+import CheckInStackNavigator, { type CheckInStackParamList } from "@/navigation/CheckInStackNavigator";
 import CalendarStackNavigator from "@/navigation/CalendarStackNavigator";
 import HealthStackNavigator from "@/navigation/HealthStackNavigator";
 import LearnStackNavigator from "@/navigation/LearnStackNavigator";
@@ -12,7 +13,7 @@ import { CustomTabBar } from "@/components/CustomTabBar";
 export type MainTabParamList = {
   HomeTab: undefined;
   CalendarTab: undefined;
-  CheckInTab: undefined;
+  CheckInTab: NavigatorScreenParams<CheckInStackParamList> | undefined;
   HealthTab: undefined;
   LearnTab: undefined;
   ProfileTab: undefined;

@@ -31,6 +31,7 @@ import { notificationSettingsStorage } from "@/lib/notificationSettings";
 import { saveOnboardingCycleProfile } from "@/services/cycleProfileService";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
 import type { CycleRegularity } from "@/constants/onboardingTokens";
+import { trackEvent } from "@/lib/analytics";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -780,7 +781,7 @@ const NOTIF_CATEGORIES: Array<{
   {
     id:    "cyclePredictions",
     label: "Cycle predictions",
-    desc:  "Period start estimates and fertile window updates.",
+    desc:  "Estimated period and fertile window dates. Timing may vary.",
   },
   {
     id:    "checkInReminders",
@@ -899,6 +900,11 @@ export default function OnboardingScreen() {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       // Infer internal flags from symptom answers — never shown to user as condition names
       const { hasEndometriosis, hasPCOS } = inferFlags(goals, symptomAnswers);
+      const conditionIds = [
+        ...(hasPCOS ? ["pmos"] : []),
+        ...(hasEndometriosis ? ["endo"] : []),
+        ...goals.filter((goal) => goal === "irregular" || goal === "ttc"),
+      ];
       const profileId = generateId();
       const profile: UserProfile = {
         id: profileId,
@@ -908,6 +914,7 @@ export default function OnboardingScreen() {
         periodLength,
         lastPeriodStart: periodDate ?? "",
         healthGoals: goals,
+        conditionIds,
         hasPCOS,
         hasEndometriosis,
         createdAt: new Date().toISOString(),
@@ -922,6 +929,11 @@ export default function OnboardingScreen() {
         });
       }
       await storage.setOnboardingComplete(true);
+      trackEvent("onboarding_completed", {
+        goals_count: goals.length,
+        has_period_date: Boolean(periodDate),
+        symptom_questionnaire: goals.includes("manage_symptoms"),
+      });
       (navigation as any).replace("Main");
       // Request notification permission after onboarding — delay so the
       // navigation settles before the OS dialog appears.

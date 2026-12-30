@@ -1,5 +1,6 @@
 import { CyclePhase, CyclePrediction, CycleProfile } from "../types/cycle";
 import { isLatePeriod } from "../utils/cycleUtils";
+import { parseDateString } from "../utils/dateUtils";
 
 /**
  * Minimal shape required by countLoggedCycles — a subset of DailyLog so
@@ -14,8 +15,8 @@ interface FlowEntry {
  * Count the number of distinct menstrual cycles the user has actually logged,
  * derived from flow entries in their daily logs.
  *
- * A new cycle is counted each time a flow day appears after a gap of more
- * than `minGapDays` days with no flow (default 14 — long enough to skip
+ * A new cycle is counted each time consecutive flow dates are at least
+ * `minGapDays` days apart (default 14 — long enough to skip
  * any spotting mid-cycle but short enough to catch a new period).
  *
  * Spotting-only days are intentionally excluded so that mid-cycle spotting
@@ -39,12 +40,12 @@ export function countLoggedCycles(
 
   let cycles = 1;
   for (let i = 1; i < flowDates.length; i++) {
-    const prev = new Date(flowDates[i - 1] + "T12:00:00");
-    const curr = new Date(flowDates[i] + "T12:00:00");
+    const prev = parseDateString(flowDates[i - 1]);
+    const curr = parseDateString(flowDates[i]);
     const gap = Math.round(
       (curr.getTime() - prev.getTime()) / (1000 * 60 * 60 * 24)
     );
-    if (gap > minGapDays) {
+    if (gap >= minGapDays) {
       cycles++;
     }
   }
@@ -193,7 +194,7 @@ export function generateCyclePrediction(params: {
   }
 
   if (isPeriodDueSoon && !isLate) {
-    message = "Your period is expected soon.";
+    message = "Your period may start soon (estimate).";
     helperText = "Your next cycle begins once bleeding starts.";
   }
 

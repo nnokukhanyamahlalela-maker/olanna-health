@@ -6,6 +6,8 @@ import { ThemedText } from "@/components/ThemedText";
 import { GlassSurface } from "@/components/GlassSurface";
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius } from "@/constants/theme";
+import { PredictionInfo } from "@/components/PredictionInfo";
+import { formatPredictionRange } from "@/utils/predictionCopy";
 
 interface SharedViewPayload {
   phase: { name: string; label: string } | null;
@@ -32,10 +34,7 @@ const PHASE_COLORS: Record<string, string> = {
 };
 
 function formatDateRange(from: string, to: string): string {
-  const fromDate = new Date(from + "T00:00:00");
-  const toDate = new Date(to + "T00:00:00");
-  const opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" };
-  return `${fromDate.toLocaleDateString("en-ZA", opts)} - ${toDate.toLocaleDateString("en-ZA", opts)}`;
+  return formatPredictionRange(from, to);
 }
 
 function capitalize(s: string): string {
@@ -93,7 +92,10 @@ export function PartnerDashboardContent({ data }: { data: SharedViewPayload }) {
             <View style={styles.windowRow}>
               <View style={[styles.windowDot, { backgroundColor: "#F2A2B8" }]} />
               <View style={styles.windowInfo}>
-                <ThemedText type="body" style={{ color: theme.text }}>Next Period</ThemedText>
+                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                  <ThemedText type="body" style={{ color: theme.text, flexShrink: 1 }}>Estimated next period</ThemedText>
+                  <PredictionInfo />
+                </View>
                 <ThemedText type="small" style={{ color: theme.textSecondary }}>
                   {formatDateRange(data.nextPeriodWindow.from, data.nextPeriodWindow.to)}
                 </ThemedText>
@@ -104,7 +106,10 @@ export function PartnerDashboardContent({ data }: { data: SharedViewPayload }) {
             <View style={styles.windowRow}>
               <View style={[styles.windowDot, { backgroundColor: "#F2C9A2" }]} />
               <View style={styles.windowInfo}>
-                <ThemedText type="body" style={{ color: theme.text }}>Fertile Window</ThemedText>
+                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                  <ThemedText type="body" style={{ color: theme.text, flexShrink: 1 }}>Estimated fertile window</ThemedText>
+                  <PredictionInfo />
+                </View>
                 <ThemedText type="small" style={{ color: theme.textSecondary }}>
                   {formatDateRange(data.fertileWindow.from, data.fertileWindow.to)}
                 </ThemedText>
@@ -115,7 +120,10 @@ export function PartnerDashboardContent({ data }: { data: SharedViewPayload }) {
             <View style={styles.windowRow}>
               <View style={[styles.windowDot, { backgroundColor: "#FFD166" }]} />
               <View style={styles.windowInfo}>
-                <ThemedText type="body" style={{ color: theme.text }}>Ovulation Estimate</ThemedText>
+                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                  <ThemedText type="body" style={{ color: theme.text, flexShrink: 1 }}>Estimated ovulation</ThemedText>
+                  <PredictionInfo />
+                </View>
                 <ThemedText type="small" style={{ color: theme.textSecondary }}>
                   {formatDateRange(data.ovulationWindow.from, data.ovulationWindow.to)}
                 </ThemedText>

@@ -17,9 +17,13 @@
  */
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { scheduleLocalNotification, fireImmediateNotification } from "./notificationService";
+import { scheduleLocalNotification, fireImmediateNotification, cancelNotification } from "./notificationService";
 import { notificationSettingsStorage } from "./notificationSettings";
 import type { UserProfile, DailyLog, CycleData } from "./storage";
+import type { CyclePrediction } from "@/types/cycle";
+import { formatPredictionRange, PREDICTION_NOTE } from "@/utils/predictionCopy";
+import { parseDateString } from "@/utils/dateUtils";
+import { fetchPartnerNotificationStatus } from "./partnerNotificationStatus";
 
 // ─── Scheduler state ──────────────────────────────────────────────────────────
 
@@ -122,29 +126,30 @@ export async function fireThresholdPatternAlert(conditionId: string): Promise<vo
  */
 export async function maybeScheduleFertileWindowAlert(
   profile: { cycleLength?: number; lastPeriodStart?: string },
-  currentCycleDay: number,
+  prediction: CyclePrediction | null,
 ): Promise<void> {
   try {
     const settings = await notificationSettingsStorage.get();
     const enabled = settings.cyclePredictions ?? settings.fertileWindow ?? true;
-    if (!enabled) return;
-    if (!profile.lastPeriodStart) return;
-
-    const cycleLength = profile.cycleLength ?? 28;
-
-    // Fertile window starts ~5 days before estimated ovulation
-    // Ovulation ≈ cycleLength - 14; fertile start ≈ cycleLength - 19
-    const fertileStartDay = Math.max(1, cycleLength - 19);
-    const daysUntilFertile = fertileStartDay - currentCycleDay;
-
-    // Already past fertile window this cycle — skip
-    if (daysUntilFertile < 0) return;
+    if (!enabled || !profile.lastPeriodStart || !prediction || prediction.isLate || prediction.phaseRanges.length === 0) {
+      await cancelNotification("olanna_fertile_window");
+      return;
+    }
+    // Use the same logged-data prediction as the dashboard, not a second formula.
+    const fireAt = parseDateString(prediction.fertileWindowStart);
+    fireAt.setHours(9, 0, 0, 0);
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+    if (fireAt < todayStart) {
+      await cancelNotification("olanna_fertile_window");
+      return;
+    }
 
     await scheduleLocalNotification({
       notificationId: "olanna_fertile_window",
-      title: "Your fertile window is opening",
-      body:  "Your most fertile days are beginning. Check your dashboard for details.",
-      fireAt: daysFromNowAt(Math.max(0, daysUntilFertile), 9),
+      title: "Estimated fertile window",
+      body: `Your fertile window may be around ${formatPredictionRange(prediction.fertileWindowStart, prediction.fertileWindowEnd)}. ${PREDICTION_NOTE}`,
+      fireAt,
       data:   { screen: "Home" },
     });
   } catch (e) {
@@ -377,4 +382,19 @@ export async function maybeScheduleHealthSummaryReminder(
   } catch (e) {
     console.error("[NotificationScheduler] summary reminder error:", e);
   }
+}
+
+// ─── Category: Partner Mode ──────────────────────────────────────────────────
+// Gated on: partnerMode AND the partner's own consent.
+
+/**
+ * Any partner notification must pass this check before being scheduled or sent.
+ * Consent is read live so a withdrawal or revoked link applies immediately;
+ * if it cannot be confirmed, the answer is no.
+ */
+export async function canSendPartnerNotifications(): Promise<boolean> {
+  const settings = await notificationSettingsStorage.get();
+  if (settings.partnerMode !== true) return false;
+  const status = await fetchPartnerNotificationStatus();
+  return status?.linked === true && status.consented === true;
 }

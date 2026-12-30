@@ -78,6 +78,10 @@ export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = {
   fertileWindow:        true,
 };
 
+// Serialize read/merge/write operations so a category save cannot overwrite
+// permissionRequested with a stale value while the permission dialog is opening.
+let pendingSave: Promise<void> = Promise.resolve();
+
 export const notificationSettingsStorage = {
   async get(): Promise<NotificationSettings> {
     try {
@@ -90,15 +94,18 @@ export const notificationSettingsStorage = {
     }
   },
 
-  async save(partial: Partial<NotificationSettings>): Promise<void> {
-    try {
-      const current = await this.get();
-      await AsyncStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({ ...current, ...partial }),
-      );
-    } catch (e) {
-      console.error("[NotificationSettings] save error:", e);
-    }
+  save(partial: Partial<NotificationSettings>): Promise<void> {
+    pendingSave = pendingSave.then(async () => {
+      try {
+        const current = await this.get();
+        await AsyncStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({ ...current, ...partial }),
+        );
+      } catch (e) {
+        console.error("[NotificationSettings] save error:", e);
+      }
+    });
+    return pendingSave;
   },
 };

@@ -1,5 +1,45 @@
 import type { UserProfile } from "./storage";
 
+export function resolveResetupConditions(params: {
+  existingProfile: UserProfile | null;
+  goals: string[];
+  symptomsEdited: boolean;
+  inferredHasPCOS: boolean;
+  inferredHasEndometriosis: boolean;
+}): Pick<UserProfile, "conditionIds" | "hasPCOS" | "hasEndometriosis"> {
+  const {
+    existingProfile,
+    goals,
+    symptomsEdited,
+    inferredHasPCOS,
+    inferredHasEndometriosis,
+  } = params;
+  const existingConditionIds =
+    existingProfile?.conditionIds ?? [
+      ...(existingProfile?.hasPCOS ? ["pmos"] : []),
+      ...(existingProfile?.hasEndometriosis ? ["endo"] : []),
+    ];
+  const keepsSymptomConditions = goals.includes("manage_symptoms");
+  const hasPCOS =
+    keepsSymptomConditions && !symptomsEdited
+      ? existingProfile?.hasPCOS ?? false
+      : keepsSymptomConditions && inferredHasPCOS;
+  const hasEndometriosis =
+    keepsSymptomConditions && !symptomsEdited
+      ? existingProfile?.hasEndometriosis ?? false
+      : keepsSymptomConditions && inferredHasEndometriosis;
+
+  return {
+    conditionIds: [
+      ...existingConditionIds.filter((id) => id !== "pmos" && id !== "endo"),
+      ...(hasPCOS ? ["pmos"] : []),
+      ...(hasEndometriosis ? ["endo"] : []),
+    ],
+    hasPCOS,
+    hasEndometriosis,
+  };
+}
+
 export function buildResetupProfile(params: {
   existingProfile: UserProfile | null;
   name: string;
@@ -8,9 +48,20 @@ export function buildResetupProfile(params: {
   lastPeriodIso: string;
   hasPCOS: boolean;
   hasEndometriosis: boolean;
+  conditionIds?: string[];
   generateId: () => string;
 }): UserProfile {
-  const { existingProfile, name, goals, cycleLength, lastPeriodIso, hasPCOS, hasEndometriosis, generateId } = params;
+  const {
+    existingProfile,
+    name,
+    goals,
+    cycleLength,
+    lastPeriodIso,
+    hasPCOS,
+    hasEndometriosis,
+    conditionIds,
+    generateId,
+  } = params;
   return {
     ...existingProfile,
     id: existingProfile?.id ?? generateId(),
@@ -20,6 +71,7 @@ export function buildResetupProfile(params: {
     periodLength: existingProfile?.periodLength ?? 5,
     lastPeriodStart: lastPeriodIso,
     healthGoals: goals,
+    conditionIds: conditionIds ?? existingProfile?.conditionIds ?? [],
     hasPCOS,
     hasEndometriosis,
     createdAt: existingProfile?.createdAt ?? new Date().toISOString(),

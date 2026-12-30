@@ -27,17 +27,13 @@ import {
   getPhaseBoundaries,
   phaseConfig,
 } from "@/constants/phaseConfig";
-import { neutral } from "@/constants/colors";
 import { storage, UserProfile, DailyLog } from "@/lib/storage";
 import {
   getTodayQuickLog,
   localDateString,
-  TodayQuickLog,
-  ENERGY_LABELS,
 } from "@/lib/quickLogHelpers";
 import { useLotusCycle } from "@/hooks/useLotusCycle";
 import { LannaMascot } from "@/components/LannaMascot";
-import { LannaInsightBadge } from "@/components/LannaInsightBadge";
 import { LannaThresholdCard } from "@/components/LannaThresholdCard";
 import { useLannaCheckIn } from "@/hooks/useLannaCheckIn";
 import {
@@ -45,7 +41,6 @@ import {
   dismissThresholdCard,
 } from "@/lib/lannaNudgeStorage";
 import { detectConsecutiveHighPain } from "@/lib/painStreakDetector";
-import { TAB_BAR_HEIGHT } from "@/components/CustomTabBar";
 import { HealthSummarySheet } from "@/components/HealthSummarySheet";
 import { QuickLogSheet, QuickLogDomain, QuickLogPrefill } from "@/components/QuickLogSheet";
 import { LannaReactionCard } from "@/components/LannaReactionCard";
@@ -60,12 +55,25 @@ import {
 } from "@/lib/notificationScheduler";
 import { registerPushToken } from "@/lib/notificationService";
 import { countLoggedCycles } from "@/services/cycleCalculator";
+import { PredictionInfo } from "@/components/PredictionInfo";
+import { fertileWindowDisplay, nextEstimatedEventLine } from "@/utils/predictionCopy";
+import { countLoggedDays } from "@/utils/loggedDays";
+import { calcMilestone } from "@/utils/cycleMilestone";
+import { LoggedDaysInfo } from "@/components/LoggedDaysInfo";
+import { toInternalPhase } from "@/types/cycle";
+import { CyclePhaseSheet } from "@/components/CyclePhaseSheet";
+import { useInsightsDisclosure } from "@/hooks/useInsightsDisclosure";
+import { DashboardHealthSummary } from "@/components/DashboardHealthSummary";
+import { buildDashboardHealthSummary } from "@/lib/dashboardHealthSummary";
+import { getDailyCheckIns, getSymptomLogs } from "@/lib/symptomStorage";
+import type { DailyCheckIn, SymptomLog } from "@/lib/symptomSchema";
+import type { Screening } from "@/lib/storage";
 
 const DEFAULT_CYCLE_LENGTH = 28;
 const DEFAULT_CURRENT_DAY = 1;
 
 // ─── Bento layout metrics ─────────────────────────────────────────────────────
-const TILE_GAP = 10;
+const TILE_GAP = 8;
 
 // ─── Phase dot colors ─────────────────────────────────────────────────────────
 const PHASE_DOT_COLORS: Record<Phase, string> = {
@@ -86,26 +94,6 @@ const LANNA_COMPANION_MESSAGES: Record<Phase, string> = {
 };
 
 // ─── Mood display helpers ─────────────────────────────────────────────────────
-// ─── Fertile window ───────────────────────────────────────────────────────────
-function getFertileStatus(
-  currentDay: number,
-  cycleLength: number
-): { label: string; sub: string; accent: string } {
-  const ovDay      = Math.max(cycleLength - 14, 10);
-  const fertStart  = Math.max(ovDay - 4, 1);
-  const fertEnd    = ovDay + 1;
-
-  if (currentDay >= fertStart && currentDay <= fertEnd) {
-    return { label: "Fertile window", sub: "open now", accent: "#0F6E56" };
-  }
-  if (currentDay < fertStart) {
-    const d = fertStart - currentDay;
-    return { label: `In ${d} day${d === 1 ? "" : "s"}`, sub: "fertile window", accent: "#26215C" };
-  }
-  const toNext = cycleLength - currentDay + fertStart;
-  return { label: `~${toNext} days`, sub: "next fertile window", accent: "#6B6591" };
-}
-
 // ─── Cycle Wheel ──────────────────────────────────────────────────────────────
 function polarToCartesian(cx: number, cy: number, r: number, angleDeg: number) {
   const rad = ((angleDeg - 90) * Math.PI) / 180;
@@ -132,11 +120,13 @@ function CycleWheel({
   periodLength,
   currentDay,
   size: sizeProp,
+  onLearn,
 }: {
   cycleLength: number;
   periodLength: number;
   currentDay: number;
   size?: number;
+  onLearn?: () => void;
 }) {
   const { width: viewportWidth } = useWindowDimensions();
   const wheelSize  = sizeProp ?? Math.min(viewportWidth - 48, 300);
@@ -182,6 +172,11 @@ function CycleWheel({
 
   // ── Touch handler — compensates for current drift ─────────────────────────
   const handleResponderGrant = useCallback((evt: any) => {
+    if (onLearn) {
+      onLearn();
+      return;
+    }
+
     const { locationX, locationY } = evt.nativeEvent;
     const dx   = locationX - cx;
     const dy   = locationY - cy;
@@ -207,7 +202,7 @@ function CycleWheel({
     setSelectedDay((prev) => (prev === day ? null : day));
     if (dismissRef.current) clearTimeout(dismissRef.current);
     dismissRef.current = setTimeout(() => setSelectedDay(null), 3500);
-  }, [cx, cy, dotRingR, wheelSize, cycleLength, driftDeg]);
+  }, [cx, cy, dotRingR, wheelSize, cycleLength, driftDeg, onLearn]);
 
   // ── SVG content (inside rotating layer) ───────────────────────────────────
   function dayToAngle(d: number) { return ((d - 1) / cycleLength) * 360; }
@@ -272,10 +267,12 @@ function CycleWheel({
   const selLabel  = selPhase ? phaseConfig[selPhase].label : "";
 
   return (
-    <View
+    <Pressable
       style={{ width: wheelSize, height: wheelSize, alignItems: "center", justifyContent: "center" }}
-      onStartShouldSetResponder={() => true}
-      onResponderGrant={handleResponderGrant}
+      onPress={handleResponderGrant}
+      testID={onLearn ? "dashboard-cycle-learn" : undefined}
+      accessibilityRole={onLearn ? "button" : undefined}
+      accessibilityLabel={onLearn ? "Learn about your current cycle day and phase" : undefined}
     >
       {/* Static orbit rings — never rotate, give depth to the field */}
       <Svg
@@ -319,7 +316,7 @@ function CycleWheel({
           <LannaMascot phase={currentPhase} size={mascotSize} />
         )}
       </View>
-    </View>
+    </Pressable>
   );
 }
 
@@ -401,27 +398,6 @@ function LearnTileIcon({ color = "#26215C" }: { color?: string }) {
   );
 }
 
-function SummaryTileIcon({ color = "#26215C", size = 22 }: { color?: string; size?: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 28 28">
-      {/* Document outline with folded corner */}
-      <Path
-        d="M 6 4 L 6 24 Q 6 25 7 25 L 21 25 Q 22 25 22 24 L 22 8 L 18 4 Z"
-        fill="none" stroke={color} strokeWidth={1.8} strokeLinejoin="round"
-      />
-      {/* Folded corner crease */}
-      <Path d="M 18 4 L 18 8 L 22 8" fill="none" stroke={color} strokeWidth={1.5} strokeLinejoin="round" />
-      {/* Activity / heartbeat line */}
-      <Path
-        d="M 8 16 L 10 16 L 12 12 L 14 20 L 16 16 L 18 16"
-        fill="none" stroke={color} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"
-      />
-      {/* Header rule */}
-      <Path d="M 8 8 L 16 8" stroke={color} strokeWidth={1.3} strokeLinecap="round" opacity={0.55} />
-    </Svg>
-  );
-}
-
 // ─── Phase legend ─────────────────────────────────────────────────────────────
 const PHASE_LEGEND = [
   { label: "Menstrual",  color: "#D85A30" },
@@ -443,46 +419,12 @@ function PhaseLegend() {
   );
 }
 
-// ─── Milestone / streak helpers ───────────────────────────────────────────────
-interface MilestoneData { label: string; }
-
-function calcStreak(logs: DailyLog[]): number {
-  if (logs.length === 0) return 0;
-  const logDates = new Set(logs.map((l) => l.date.slice(0, 10)));
-  const d = new Date();
-  const fmt = (date: Date) => {
-    const y   = date.getFullYear();
-    const mo  = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-    return `${y}-${mo}-${day}`;
-  };
-  if (!logDates.has(fmt(d))) d.setDate(d.getDate() - 1);
-  let streak = 0;
-  while (logDates.has(fmt(d))) { streak++; d.setDate(d.getDate() - 1); }
-  return streak;
-}
-
-function calcMilestone(logs: DailyLog[], cycleCount: number): MilestoneData | null {
-  const uniqueDays = new Set(logs.map((l) => l.date.slice(0, 10))).size;
-  if (cycleCount >= 3)  return { label: "3 cycles logged" };
-  if (cycleCount >= 2)  return { label: "2 cycles logged" };
-  if (uniqueDays >= 90) return { label: "90 days of data" };
-  if (uniqueDays >= 60) return { label: "60 days of data" };
-  if (cycleCount >= 1)  return { label: "1 cycle logged" };
-  if (uniqueDays >= 28) return { label: "28 days tracked" };
-  if (uniqueDays >= 14) return { label: "14 days tracked" };
-  if (uniqueDays >= 7)  return { label: "7 days tracked" };
-  if (uniqueDays >= 1)  return { label: "First log!" };
-  return null;
-}
-
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 export function LotusCycleScreen() {
   const { width: viewportWidth } = useWindowDimensions();
   const contentWidth = Math.max(280, viewportWidth - 40);
   const wheelTileWidth = Math.floor(contentWidth * 0.55);
-  const phaseTileWidth = contentWidth - wheelTileWidth - TILE_GAP;
   const halfTileWidth = Math.floor((contentWidth - TILE_GAP) / 2);
   const insets      = useSafeAreaInsets();
   const tabBarHeight = useBottomTabBarHeight();
@@ -490,7 +432,15 @@ export function LotusCycleScreen() {
 
   const [profile,            setProfile]            = useState<UserProfile | null>(null);
   const [dailyLogs,          setDailyLogs]          = useState<DailyLog[]>([]);
+  const [summarySources,     setSummarySources]     = useState<{
+    symptomLogs: SymptomLog[];
+    checkIns: DailyCheckIn[];
+    screenings: Screening[];
+  } | null>(null);
+  const [summaryLoading,     setSummaryLoading]     = useState(true);
+  const [summaryError,       setSummaryError]       = useState<string | null>(null);
   const [summaryVisible,     setSummaryVisible]     = useState(false);
+  const [cyclePhaseVisible,  setCyclePhaseVisible]  = useState(false);
   const [quickLogVisible,    setQuickLogVisible]    = useState(false);
   const [quickLogDomain,     setQuickLogDomain]     = useState<QuickLogDomain>("flow");
   const [reactionVisible,    setReactionVisible]    = useState(false);
@@ -500,21 +450,31 @@ export function LotusCycleScreen() {
 
   const { data, loading } = useLotusCycle(profile?.id || "");
   const { activeNudge }   = useLannaCheckIn();
+  const { expanded: insightsExpanded, toggle: toggleInsights, error: insightsDisclosureError } =
+    useInsightsDisclosure();
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
       (async () => {
         try {
-          const [userProfile, logs] = await Promise.all([
+          const [userProfile, logs, symptomLogs, checkIns, screenings] = await Promise.all([
             storage.getUserProfile(),
             storage.getDailyLogs(),
+            getSymptomLogs(),
+            getDailyCheckIns(),
+            storage.getScreenings(),
           ]);
           if (!active) return;
           setProfile(userProfile);
           setDailyLogs(logs);
+          setSummarySources({ symptomLogs, checkIns, screenings });
+          setSummaryError(null);
         } catch (e) {
           console.error("[LotusCycleScreen] load error:", e);
+          if (active) setSummaryError("Your summary couldn't be refreshed. Reopen this tab to try again.");
+        } finally {
+          if (active) setSummaryLoading(false);
         }
       })();
       return () => { active = false; };
@@ -526,11 +486,13 @@ export function LotusCycleScreen() {
   const periodLength  = profile?.periodLength || 5;
   const isLate        = data?.isLate          || false;
   const currentDay    = isLate
-    ? (data?.rawCycleDay     || DEFAULT_CURRENT_DAY)
+    ? (data?.rawCycleDay || data?.currentCycleDay || DEFAULT_CURRENT_DAY)
     : (data?.currentCycleDay || DEFAULT_CURRENT_DAY);
   const clampedDay    = Math.min(currentDay, cycleLength);
 
-  const currentPhase: Phase = getPhaseForDay(clampedDay, cycleLength, periodLength);
+  const currentPhase: Phase = hasCycleDate && data
+    ? toInternalPhase(data.currentPhase)
+    : getPhaseForDay(clampedDay, cycleLength, periodLength);
   const config              = phaseConfig[currentPhase];
 
   const userName = profile?.name || "";
@@ -552,7 +514,7 @@ export function LotusCycleScreen() {
 
   const cycleCount = countLoggedCycles(dailyLogs);
   const milestone  = calcMilestone(dailyLogs, cycleCount);
-  const streak     = calcStreak(dailyLogs);
+  const loggedDays = countLoggedDays(dailyLogs);
 
   // Register push token whenever we have a profile (no-ops if already registered or no permission)
   useEffect(() => {
@@ -569,8 +531,8 @@ export function LotusCycleScreen() {
     maybeSchedulePhaseReminder(profile, cycleData as any, dailyLogs).catch(() => {});
     maybeScheduleLapsedUserNudge(lastLogDate).catch(() => {});
     maybeScheduleHealthSummaryReminder(dailyLogs).catch(() => {});
-    maybeScheduleFertileWindowAlert(profile, clampedDay).catch(() => {});
-  }, [profile?.id, dailyLogs.length, data?.currentPhase, clampedDay]);
+    maybeScheduleFertileWindowAlert(profile, data).catch(() => {});
+  }, [profile?.id, dailyLogs.length, data, clampedDay]);
 
   useEffect(() => {
     if (!milestone?.label) return;
@@ -604,7 +566,20 @@ export function LotusCycleScreen() {
   // Derived display values
   const todayQuickLog    = getTodayQuickLog(dailyLogs);
   const todayMood        = todayQuickLog.mood;
-  const fertileStatus    = getFertileStatus(clampedDay, cycleLength);
+  const fertileStatus    = fertileWindowDisplay(hasCycleDate ? data : null, cycleLength);
+  const fertileAccent    = fertileStatus.active ? "#0F6E56" : fertileStatus.passed ? "#6B6591" : "#26215C";
+  const estimatedEventLine = nextEstimatedEventLine(hasCycleDate ? data : null, cycleLength);
+  const dashboardSummary = useMemo(() => buildDashboardHealthSummary({
+    hasCycleDate,
+    cycleAvailable: Boolean(data),
+    cycleLoading: loading,
+    currentDay,
+    phase: currentPhase,
+    dailyLogs,
+    symptomLogs: summarySources?.symptomLogs ?? [],
+    checkIns: summarySources?.checkIns ?? [],
+    screenings: summarySources?.screenings ?? [],
+  }), [hasCycleDate, data, loading, currentDay, currentPhase, dailyLogs, summarySources]);
 
   const companionMessage = LANNA_COMPANION_MESSAGES[currentPhase];
 
@@ -622,17 +597,20 @@ export function LotusCycleScreen() {
       >
         {/* ── Header ─────────────────────────────────────────────────── */}
         <View style={styles.headerRow}>
-          <Text style={styles.greeting}>{greeting}</Text>
+          <Text style={styles.greeting} numberOfLines={1}>{greeting}</Text>
           <View style={styles.headerRight}>
-            {streak >= 2 ? (
-              <View style={styles.streakBadge}>
-                <Text style={styles.streakText}>{streak} day streak</Text>
-              </View>
-            ) : milestone && hasCycleDate ? (
-              <View style={styles.milestoneBadge}>
-                <Text style={styles.milestoneText}>{milestone.label}</Text>
-              </View>
-            ) : null}
+            <View style={styles.milestoneBadge}>
+              <Text
+                style={styles.milestoneText}
+                numberOfLines={1}
+                accessibilityLabel={`${loggedDays} ${loggedDays === 1 ? "day" : "days"} logged`}
+              >
+                {viewportWidth < 360
+                  ? `${loggedDays}d`
+                  : `${loggedDays} ${loggedDays === 1 ? "day" : "days"} logged`}
+              </Text>
+              <LoggedDaysInfo />
+            </View>
             <Pressable
               onPress={() => (navigation as any).navigate("ProfileTab")}
               style={({ pressed }) => [styles.profileBtn, { opacity: pressed ? 0.7 : 1 }]}
@@ -655,137 +633,243 @@ export function LotusCycleScreen() {
           </View>
         </View>
 
-        {/* Keep the grid visible while prompting new users to add their date. */}
-        {!hasCycleDate && (
-          <View style={styles.cycleSetupCard}>
-            <View style={styles.cycleSetupCopy}>
-              <Text style={styles.cycleSetupTitle}>Set your cycle dates</Text>
-              <Text style={styles.cycleSetupBody}>
-                Add your last period date to personalise this grid.
-              </Text>
+        <View style={styles.primaryPriorityGroup} testID="dashboard-primary-priorities">
+          {/* 1. Current cycle day and phase */}
+          <Pressable
+            onPress={() => setCyclePhaseVisible(true)}
+            style={({ pressed }) => [styles.cycleHero, { opacity: pressed ? 0.88 : 1 }]}
+            testID="dashboard-cycle-hero"
+            accessibilityRole="button"
+            accessibilityLabel={
+              hasCycleDate && data
+                ? `Cycle day ${currentDay}, ${config.label} phase. Tap to learn more.`
+                : "Cycle day and phase not available. Tap to learn more."
+            }
+          >
+            <View style={styles.cycleHeroCopy}>
+              <Text style={styles.cycleHeroEyebrow}>CURRENT CYCLE</Text>
+              {hasCycleDate && data ? (
+                <>
+                  <View style={styles.cycleHeroDayRow}>
+                    <Text style={styles.cycleHeroDay}>Day {currentDay}</Text>
+                    <Text style={styles.cycleHeroLength}>of {cycleLength}</Text>
+                  </View>
+                  <Text style={styles.cycleHeroPhase}>{config.label} phase</Text>
+                </>
+              ) : (
+                <>
+                  <Text style={styles.cycleHeroUnknown}>
+                    {hasCycleDate ? "Cycle day unavailable" : "Cycle day not set"}
+                  </Text>
+                  <Text style={styles.cycleHeroPhase}>
+                    {hasCycleDate ? "Your estimate will appear here" : "Add your dates to see your phase"}
+                  </Text>
+                </>
+              )}
             </View>
+            <View style={styles.cycleHeroArt}>
+              {hasCycleDate && data ? (
+                <LannaMascot phase={currentPhase} size={54} />
+              ) : (
+                <View style={styles.cycleHeroMark}>
+                  <Feather name="circle" size={27} color="#7ABFB0" />
+                </View>
+              )}
+              <Text style={styles.learnHint}>Tap to learn more</Text>
+            </View>
+          </Pressable>
+
+          {/* 2. One useful summary replaces the placeholder and duplicate CTA below. */}
+          <DashboardHealthSummary
+            cells={dashboardSummary.cells}
+            highlightLabel={dashboardSummary.highlightLabel}
+            highlightValue={dashboardSummary.highlightValue}
+            loading={summaryLoading}
+            error={summaryError}
+            onPress={() => setSummaryVisible(true)}
+          />
+
+          {/* 3. Log Today retains its existing tile appearance and dimensions. */}
+          <View style={styles.primaryLogRow}>
             <Pressable
-              onPress={() => (navigation as any).navigate("EditProfile")}
-              style={({ pressed }) => [styles.cycleSetupBtn, { opacity: pressed ? 0.82 : 1 }]}
+              onPress={() => handleQuickLog("flow")}
+              style={({ pressed }) => [
+                styles.halfTile,
+                styles.halfTileAccent,
+                { width: halfTileWidth, opacity: pressed ? 0.88 : 1 },
+              ]}
+              accessibilityLabel="Log today's symptoms"
+              accessibilityRole="button"
+              testID="dashboard-log-today"
             >
-              <Text style={styles.cycleSetupBtnText}>Add date</Text>
+              <View style={{ marginBottom: 4 }}>
+                <LogTileIcon color="#FAECE7" />
+              </View>
+              <Text style={[styles.halfTileLabel, { color: "#FAECE7" }]}>Log today</Text>
+              <Text style={[styles.halfTilePrompt, { color: "#F5C4B2" }]}>
+                flow · mood · pain · energy
+              </Text>
             </Pressable>
           </View>
-        )}
+
+          {/* 4. One concise estimate line, with the shared disclosure beside it. */}
+          <View style={styles.predictionLine} testID="dashboard-prediction-line">
+            <Feather name="calendar" size={16} color="#D7CBE3" />
+            <Text style={styles.predictionLineText} numberOfLines={1}>
+              {estimatedEventLine}
+            </Text>
+            <PredictionInfo color="#D7CBE3" />
+          </View>
+        </View>
+
         <>
-            {/* ── Bento Row 1: Cycle wheel + Phase info ─────────────── */}
-            <View style={styles.bentoRow}>
-
-              {/* Wheel tile */}
-              <View style={[styles.wheelTile, { width: wheelTileWidth }]}>
-                <CycleWheel
-                  cycleLength={cycleLength}
-                  periodLength={periodLength}
-                  currentDay={clampedDay}
-                  size={wheelTileWidth - 16}
-                />
-              </View>
-
-              {/* Phase info tile */}
-              <View style={[styles.phaseTile, { width: phaseTileWidth }]}>
-                <View style={styles.phasePill}>
-                  <Text style={styles.phasePillText}>{config.label}</Text>
+            {/* Keep the setup prompt above Insights so cycle dates remain easy to add. */}
+            {!hasCycleDate && (
+              <View style={styles.cycleSetupCard}>
+                <View style={styles.cycleSetupCopy}>
+                  <Text style={styles.cycleSetupTitle}>Set your cycle dates</Text>
+                  <Text style={styles.cycleSetupBody}>
+                    Add your last period date to personalise your cycle view.
+                  </Text>
                 </View>
-                <Text style={styles.bentoDayNum}>{clampedDay}</Text>
-                <Text style={styles.bentoDayOf}>of {cycleLength} days</Text>
-                <View style={styles.phaseTileDivider} />
-                <Text style={styles.bentoTagline}>{config.tagline}</Text>
+                <Pressable
+                  onPress={() => (navigation as any).navigate("EditProfile")}
+                  style={({ pressed }) => [styles.cycleSetupBtn, { opacity: pressed ? 0.82 : 1 }]}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.cycleSetupBtnText}>Add date</Text>
+                </Pressable>
               </View>
-            </View>
+            )}
 
-            {/* ── Lanna companion tile (full-width) ─────────────────── */}
-            <View style={styles.companionTile}>
-              <LannaMascot phase={currentPhase} size={46} expression="bright" />
-              <View style={styles.companionBody}>
-                <Text style={styles.companionLabel}>Lanna</Text>
-                <Text style={styles.companionMessage}>{companionMessage}</Text>
-              </View>
-            </View>
+            <View style={styles.insightsSection}>
+              <Pressable
+                onPress={toggleInsights}
+                style={({ pressed }) => [styles.insightsToggle, { opacity: pressed ? 0.84 : 1 }]}
+                testID="dashboard-insights-toggle"
+                accessibilityRole="button"
+                accessibilityLabel={insightsExpanded ? "Collapse Insights" : "Expand Insights"}
+                accessibilityState={{ expanded: insightsExpanded }}
+                aria-expanded={insightsExpanded}
+              >
+                <View style={styles.insightsToggleCopy}>
+                  <Text style={styles.insightsTitle}>Insights</Text>
+                  <Text
+                    style={styles.insightsPreview}
+                    numberOfLines={1}
+                    testID="dashboard-insights-preview"
+                  >
+                    {hasCycleDate && data
+                      ? companionMessage
+                      : "Add your cycle dates for a personalised insight."}
+                  </Text>
+                </View>
+                <Feather
+                  name={insightsExpanded ? "chevron-up" : "chevron-down"}
+                  size={20}
+                  color="#6B6591"
+                />
+              </Pressable>
+              {insightsDisclosureError ? (
+                <Text style={styles.insightsError}>{insightsDisclosureError}</Text>
+              ) : null}
 
-            {/* ── Bento Row 2: Mood + Fertile window ────────────────── */}
-            <View style={styles.bentoRow}>
+              {insightsExpanded && (
+                <View testID="dashboard-insights-content" style={styles.insightsExpandedContent}>
+                  {/* One secondary panel for the wheel, phase detail and Lanna. */}
+                  {hasCycleDate && data && (
+                    <View style={styles.secondaryCyclePanel}>
+                <View style={styles.secondaryWheel}>
+                  <CycleWheel
+                    cycleLength={cycleLength}
+                    periodLength={periodLength}
+                    currentDay={clampedDay}
+                    size={Math.min(138, wheelTileWidth - 16)}
+                    onLearn={() => setCyclePhaseVisible(true)}
+                  />
+                  <Text style={styles.learnHint}>Tap to learn more</Text>
+                </View>
+                <View style={styles.secondaryCycleCopy}>
+                  <View style={styles.phasePill}>
+                    <Text style={styles.phasePillText}>{config.label} phase</Text>
+                  </View>
+                  <Text style={styles.secondaryTagline}>{config.tagline}</Text>
+                  <View style={styles.secondaryDivider} />
+                  <View style={styles.secondaryLanna}>
+                    <LannaMascot phase={currentPhase} size={34} expression="bright" />
+                    <View style={styles.secondaryLannaCopy}>
+                      <Text style={styles.companionLabel}>Lanna</Text>
+                      <Text style={styles.secondaryLannaMessage}>{companionMessage}</Text>
+                    </View>
+                  </View>
+                    </View>
+                    </View>
+                  )}
 
-              {/* Mood tile */}
+                  {/* Mood, fertility and Learn share one lower-impact information panel. */}
+                  <View style={styles.secondaryInsightsPanel}>
               <Pressable
                 onPress={() => handleQuickLog("mood")}
                 style={({ pressed }) => [
-                  styles.halfTile,
-                  { width: halfTileWidth, opacity: pressed ? 0.88 : 1 },
+                  styles.secondaryInsightRow,
+                  { opacity: pressed ? 0.82 : 1 },
                 ]}
                 accessibilityLabel={todayMood ? `Mood logged: ${todayMood}` : "Log your mood"}
                 accessibilityRole="button"
               >
-                <View style={{ marginBottom: 4 }}>
-                  <MoodTileIcon />
+                <MoodTileIcon />
+                <View style={styles.secondaryInsightCopy}>
+                  <Text style={styles.secondaryInsightLabel}>Mood</Text>
+                  <Text style={styles.secondaryInsightValue}>
+                    {todayMood || "How are you feeling?"}
+                  </Text>
                 </View>
-                <Text style={styles.halfTileLabel}>Mood</Text>
-                {todayMood ? (
-                  <Text style={styles.halfTileValue}>{todayMood}</Text>
-                ) : (
-                  <Text style={styles.halfTilePrompt}>How are you feeling?</Text>
-                )}
+                <Feather name="chevron-right" size={18} color="#6B6591" />
               </Pressable>
 
-              {/* Fertile window tile */}
-              <View style={[styles.halfTile, { width: halfTileWidth }]}>
-                <View style={{ marginBottom: 4 }}>
-                  <FertilityTileIcon />
+              <View style={styles.secondaryInsightDivider} />
+
+              <View style={styles.secondaryInsightRow}>
+                <FertilityTileIcon />
+                <View style={styles.secondaryInsightCopy}>
+                  <Text style={styles.secondaryInsightLabel}>Fertility</Text>
+                  <Text style={[styles.secondaryInsightValue, { color: fertileAccent }]}>
+                    {fertileStatus.range}
+                  </Text>
+                  <Text style={styles.secondaryInsightNote}>
+                    {!hasCycleDate || !data ? "Add cycle details" : "Estimated window"}
+                  </Text>
                 </View>
-                <Text style={styles.halfTileLabel}>Fertility</Text>
-                <Text style={[styles.halfTileValue, { color: fertileStatus.accent }]}>
-                  {fertileStatus.label}
-                </Text>
-                <Text style={styles.halfTilePrompt}>{fertileStatus.sub}</Text>
+                <PredictionInfo color="#6B6591" />
               </View>
-            </View>
 
-            {/* ── Bento Row 3: Log symptoms + Learn this phase ──────── */}
-            <View style={styles.bentoRow}>
-
-              {/* Log symptoms tile */}
-              <Pressable
-                onPress={() => handleQuickLog("flow")}
-                style={({ pressed }) => [
-                  styles.halfTile,
-                  styles.halfTileAccent,
-                  { width: halfTileWidth, opacity: pressed ? 0.88 : 1 },
-                ]}
-                accessibilityLabel="Log today's symptoms"
-                accessibilityRole="button"
-              >
-                <View style={{ marginBottom: 4 }}>
-                  <LogTileIcon color="#FAECE7" />
+              <>
+                  <View style={styles.secondaryInsightDivider} />
+                  <Pressable
+                    onPress={() => {
+                      const parent = (navigation as any).getParent?.();
+                      (parent ?? navigation).navigate("LearnTab");
+                    }}
+                    style={({ pressed }) => [
+                      styles.secondaryInsightRow,
+                      { opacity: pressed ? 0.82 : 1 },
+                    ]}
+                    accessibilityLabel="Learn about this phase"
+                    accessibilityRole="button"
+                  >
+                    <LearnTileIcon />
+                    <View style={styles.secondaryInsightCopy}>
+                      <Text style={styles.secondaryInsightLabel}>Learn</Text>
+                      <Text style={styles.secondaryInsightValue}>
+                        {hasCycleDate && data ? `${config.label} phase` : "Explore cycle health"}
+                      </Text>
+                    </View>
+                    <Feather name="chevron-right" size={18} color="#6B6591" />
+                  </Pressable>
+              </>
+                  </View>
                 </View>
-                <Text style={[styles.halfTileLabel, { color: "#FAECE7" }]}>Log today</Text>
-                <Text style={[styles.halfTilePrompt, { color: "#F5C4B2" }]}>
-                  flow · mood · pain · energy
-                </Text>
-              </Pressable>
-
-              {/* Learn this phase tile */}
-              <Pressable
-                onPress={() => {
-                  const parent = (navigation as any).getParent?.();
-                  (parent ?? navigation).navigate("LearnTab");
-                }}
-                style={({ pressed }) => [
-                  styles.halfTile,
-                  { width: halfTileWidth, opacity: pressed ? 0.88 : 1 },
-                ]}
-                accessibilityLabel="Learn about this phase"
-                accessibilityRole="button"
-              >
-                <View style={{ marginBottom: 4 }}>
-                  <LearnTileIcon />
-                </View>
-                <Text style={styles.halfTileLabel}>Learn</Text>
-                <Text style={styles.halfTilePrompt}>{config.label} phase</Text>
-              </Pressable>
+              )}
             </View>
 
             {/* ── Threshold nudge card ───────────────────────────────── */}
@@ -817,26 +901,17 @@ export function LotusCycleScreen() {
             <PhaseLegend />
         </>
 
-        {/* ── Health Summary CTA (always visible) ───────────────────── */}
-        <Pressable
-          onPress={() => setSummaryVisible(true)}
-          style={({ pressed }) => [styles.summaryCta, { opacity: pressed ? 0.82 : 1 }]}
-        >
-          <View style={styles.summaryCtaInner}>
-            <SummaryTileIcon color="#D7CBE3" size={22} />
-            <View style={styles.summaryCtaText}>
-              <Text style={styles.summaryCtaTitle}>My Health Summary</Text>
-              <Text style={styles.summaryCtaSub}>Share your cycle data with your provider</Text>
-            </View>
-            <Feather name="chevron-right" size={20} color="#26215C" />
-          </View>
-        </Pressable>
       </ScrollView>
 
       {/* ── Sheets / overlays ─────────────────────────────────────────── */}
       <HealthSummarySheet
         visible={summaryVisible}
         onDismiss={() => setSummaryVisible(false)}
+      />
+      <CyclePhaseSheet
+        visible={cyclePhaseVisible}
+        onDismiss={() => setCyclePhaseVisible(false)}
+        prediction={hasCycleDate && data ? data : null}
       />
       <QuickLogSheet
         visible={quickLogVisible}
@@ -857,7 +932,7 @@ export function LotusCycleScreen() {
               recent,
               { domain, log: savedLog },
               hadExistingTodayLog,
-              currentPhase
+              hasCycleDate && data ? currentPhase : undefined
             );
             setReactionMessage(msg);
             setReactionVisible(true);
@@ -886,6 +961,94 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     alignItems: "flex-start",   // bento tiles are left-anchored
   },
+  primaryPriorityGroup: {
+    width: "100%",
+    gap: 8,
+    marginBottom: 12,
+  },
+  cycleHero: {
+    width: "100%",
+    minHeight: 104,
+    borderRadius: 24,
+    backgroundColor: "#FFF4E6",
+    paddingHorizontal: 18,
+    paddingVertical: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  cycleHeroArt: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  learnHint: {
+    color: "#6B6591",
+    fontSize: 9,
+    lineHeight: 12,
+    fontWeight: "600",
+    marginTop: 2,
+  },
+  cycleHeroCopy: {
+    flex: 1,
+    gap: 3,
+  },
+  cycleHeroEyebrow: {
+    color: "#6B6591",
+    fontSize: 10,
+    fontWeight: "700",
+    letterSpacing: 1,
+  },
+  cycleHeroDayRow: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    gap: 6,
+  },
+  cycleHeroDay: {
+    fontFamily: "ArchivoBlack_400Regular",
+    fontSize: 30,
+    lineHeight: 34,
+    color: "#172A46",
+  },
+  cycleHeroLength: {
+    fontSize: 12,
+    color: "#52617A",
+    fontWeight: "600",
+  },
+  cycleHeroPhase: {
+    color: "#0F6E56",
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  cycleHeroUnknown: {
+    fontFamily: "ArchivoBlack_400Regular",
+    fontSize: 22,
+    lineHeight: 27,
+    color: "#172A46",
+  },
+  cycleHeroMark: {
+    width: 54,
+    height: 54,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  primaryLogRow: {
+    width: "100%",
+    flexDirection: "row",
+  },
+  predictionLine: {
+    width: "100%",
+    minHeight: 36,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 2,
+  },
+  predictionLineText: {
+    flex: 1,
+    color: "#FFF4E6",
+    fontSize: 12,
+    fontWeight: "600",
+  },
 
   // Header
   headerRow: {
@@ -909,24 +1072,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   greeting: {
+    flexShrink: 1,
     fontFamily: "ArchivoBlack_400Regular",
     fontSize: 24,
     fontWeight: "700",
     color: "#FFF4E6",
     letterSpacing: -0.3,
-  },
-  streakBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#FFF0E4",
-    borderRadius: 20,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  streakText: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: "#A94E39",
   },
   milestoneBadge: {
     flexDirection: "row",
@@ -943,42 +1094,68 @@ const styles = StyleSheet.create({
     color: "#52617A",
   },
 
-  // ── Bento shared ──────────────────────────────────────────────────────────
-  bentoRow: {
+  insightsSection: {
     width: "100%",
-    flexDirection: "row",
-    gap: TILE_GAP,
     marginBottom: TILE_GAP,
   },
-
-  // ── Row 1: Wheel tile ─────────────────────────────────────────────────────
-  wheelTile: {
+  insightsToggle: {
+    width: "100%",
+    minHeight: 68,
     borderRadius: 24,
     backgroundColor: "#FFF4E6",
+    paddingHorizontal: 16,
+    paddingVertical: 11,
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 10,
-    paddingHorizontal: 8,
-    // subtle shadow for tactile depth
-    shadowColor: "#26215C",
-    shadowOpacity: 0.07,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 3,
+    gap: 12,
+  },
+  insightsToggleCopy: {
+    flex: 1,
+    minWidth: 0,
+    gap: 3,
+  },
+  insightsTitle: {
+    color: "#26215C",
+    fontSize: 15,
+    fontWeight: "700",
+  },
+  insightsPreview: {
+    color: "#6B6591",
+    fontSize: 11,
+    lineHeight: 15,
+    fontWeight: "500",
+  },
+  insightsExpandedContent: {
+    marginTop: TILE_GAP,
+  },
+  insightsError: {
+    color: "#F5C4B2",
+    fontSize: 11,
+    lineHeight: 15,
+    marginTop: 5,
+    paddingHorizontal: 4,
   },
 
-  // ── Row 1: Phase info tile ────────────────────────────────────────────────
-  phaseTile: {
+  // ── Combined cycle wheel, phase detail and Lanna panel ────────────────────
+  secondaryCyclePanel: {
+    width: "100%",
     borderRadius: 24,
     backgroundColor: "#FFF4E6",
-    padding: 16,
+    padding: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginBottom: TILE_GAP,
+  },
+  secondaryWheel: {
+    width: 138,
+    alignItems: "center",
     justifyContent: "center",
-    gap: 4,
-    shadowColor: "#26215C",
-    shadowOpacity: 0.07,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 3,
+  },
+  secondaryCycleCopy: {
+    flex: 1,
+    minWidth: 0,
+    justifyContent: "center",
   },
   phasePill: {
     alignSelf: "flex-start",
@@ -995,51 +1172,25 @@ const styles = StyleSheet.create({
     letterSpacing: 0.4,
     textTransform: "uppercase",
   },
-  bentoDayNum: {
-    fontFamily: "ArchivoBlack_400Regular",
-    fontSize: 38,
-    fontWeight: "800",
-    color: "#172A46",
-    lineHeight: 42,
-    letterSpacing: -1,
-  },
-  bentoDayOf: {
-    fontSize: 11,
+  secondaryTagline: {
     color: "#52617A",
-    fontWeight: "500",
-  },
-  phaseTileDivider: {
-    height: 1,
-    backgroundColor: "#D7CBE3",
-    marginVertical: 8,
-  },
-  bentoTagline: {
     fontSize: 12,
-    color: "#52617A",
     lineHeight: 16,
     fontStyle: "italic",
+    marginTop: 2,
   },
-
-  // ── Lanna companion tile ──────────────────────────────────────────────────
-  companionTile: {
+  secondaryDivider: {
+    height: 1,
+    backgroundColor: "#D7CBE3",
+    marginVertical: 7,
+  },
+  secondaryLanna: {
     width: "100%",
-    borderRadius: 20,
-    backgroundColor: "#FAF8F3",
     flexDirection: "row",
-    alignItems: "center",
-    padding: 16,
-    gap: 14,
-    marginBottom: TILE_GAP,
-    shadowColor: "#26215C",
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 2,
+    alignItems: "flex-start",
+    gap: 7,
   },
-  companionBody: {
-    flex: 1,
-    gap: 4,
-  },
+  secondaryLannaCopy: { flex: 1, minWidth: 0, gap: 2 },
   companionLabel: {
     fontSize: 10,
     fontWeight: "700",
@@ -1047,11 +1198,54 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
     textTransform: "uppercase",
   },
-  companionMessage: {
-    fontSize: 14,
+  secondaryLannaMessage: {
     color: "#26215C",
-    lineHeight: 20,
+    fontSize: 11,
+    lineHeight: 15,
     fontWeight: "500",
+  },
+
+  // ── Consolidated secondary insight panel ──────────────────────────────────
+  secondaryInsightsPanel: {
+    width: "100%",
+    borderRadius: 20,
+    backgroundColor: "#FAF8F3",
+    paddingHorizontal: 14,
+    paddingVertical: 4,
+    marginBottom: TILE_GAP,
+  },
+  secondaryInsightRow: {
+    width: "100%",
+    minHeight: 66,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 8,
+  },
+  secondaryInsightCopy: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+  },
+  secondaryInsightLabel: {
+    color: "#26215C",
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  secondaryInsightValue: {
+    color: "#26215C",
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  secondaryInsightNote: {
+    color: "#6B6591",
+    fontSize: 10,
+    lineHeight: 13,
+  },
+  secondaryInsightDivider: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: "#D7CBE3",
+    marginLeft: 40,
   },
 
   // ── Half tiles (rows 2 + 3) ───────────────────────────────────────────────
@@ -1139,34 +1333,6 @@ const styles = StyleSheet.create({
   },
   legendLabel: {
     fontSize: 11,
-    color: "#D7CBE3",
-  },
-
-  // ── Health summary CTA ────────────────────────────────────────────────────
-  summaryCta: {
-    width: "100%",
-    marginTop: 4,
-    borderRadius: 16,
-    backgroundColor: "rgba(215,203,227,0.12)",
-    borderWidth: 1,
-    borderColor: "rgba(215,203,227,0.32)",
-  },
-  summaryCtaInner: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: 16,
-    gap: 12,
-  },
-  summaryCtaIcon: { fontSize: 22 },
-  summaryCtaText: { flex: 1, gap: 2 },
-  summaryCtaTitle: {
-    fontSize: 15,
-    fontWeight: "700",
-    color: "#FFF4E6",
-    letterSpacing: 0.1,
-  },
-  summaryCtaSub: {
-    fontSize: 12,
     color: "#D7CBE3",
   },
 

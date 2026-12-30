@@ -34,7 +34,7 @@ export default function AboutScreen() {
               </View>
               <ThemedText type="h2" style={styles.appName}>Olanna Health</ThemedText>
               <ThemedText type="body" style={[styles.tagline, { color: theme.textSecondary }]}>
-                Your cycle. Your wellness. Your way.
+                Notice your cycle. Understand yourself.
               </ThemedText>
             </View>
           </GlassSurface>
@@ -43,10 +43,10 @@ export default function AboutScreen() {
         <Animated.View entering={FadeInDown.duration(300).delay(100)}>
           <GlassSurface style={styles.sectionCard}>
             <ThemedText type="body" style={[styles.bodyText, { color: theme.textSecondary }]}>
-              Olanna Health is a women's health and menstrual wellness app designed to help you understand your body, your cycle, and your health with clarity and confidence.
+              Olanna is a calm, private space to notice your cycle, track how you feel, and understand your own patterns over time.
             </ThemedText>
             <ThemedText type="body" style={[styles.bodyText, { color: theme.textSecondary }]}>
-              Our mission is to make reproductive health knowledge more accessible, empowering women to track their cycles, recognize patterns, and better understand the signals their bodies send throughout each phase of the menstrual cycle.
+              We make everyday cycle tracking feel less clinical and more human — so you can check in with yourself without pressure or judgment.
             </ThemedText>
           </GlassSurface>
         </Animated.View>
@@ -54,7 +54,7 @@ export default function AboutScreen() {
         <Animated.View entering={FadeInDown.duration(300).delay(200)}>
           <GlassSurface style={styles.sectionCard}>
             <ThemedText type="body" style={[styles.bodyText, { color: theme.textSecondary }]}>
-              Olanna Health combines thoughtful design with evidence-informed health insights to support your wellbeing. Whether you are tracking your period, noticing symptoms, understanding hormonal changes, or learning more about conditions such as PCOS or endometriosis, Olanna Health helps you build a deeper relationship with your body.
+              Use Olanna to log periods, symptoms, mood, energy, pain, and notes in a few taps. Over time, your entries can help you spot patterns and prepare for more informed conversations with a healthcare provider.
             </ThemedText>
           </GlassSurface>
         </Animated.View>
@@ -62,7 +62,7 @@ export default function AboutScreen() {
         <Animated.View entering={FadeInDown.duration(300).delay(300)}>
           <GlassSurface style={styles.sectionCard}>
             <ThemedText type="body" style={[styles.bodyText, { color: theme.textSecondary }]}>
-              Inspired by the lotus flower, our cycle model reflects the natural rhythm of renewal and transformation throughout the menstrual cycle. Each phase represents a different aspect of wellbeing, from rest and reflection to growth, energy, and expression.
+              Lanna, our little lotus companion, helps make each phase easier to understand. Her gentle prompts meet you where you are — whether you need rest, reassurance, energy, or a moment to reflect.
             </ThemedText>
           </GlassSurface>
         </Animated.View>
@@ -70,7 +70,7 @@ export default function AboutScreen() {
         <Animated.View entering={FadeInDown.duration(300).delay(400)}>
           <GlassSurface style={styles.sectionCard}>
             <ThemedText type="body" style={[styles.bodyText, { color: theme.textSecondary }]}>
-              Olanna Health was created to support women in making informed health decisions, cultivating body awareness, and embracing the natural rhythm of their cycle.
+              Your health information is personal. Olanna is designed around local-first tracking, giving you a private place to build body awareness at your own pace. Olanna is not a diagnostic tool or a replacement for professional medical care.
             </ThemedText>
           </GlassSurface>
         </Animated.View>
@@ -89,7 +89,7 @@ export default function AboutScreen() {
 
         <Animated.View entering={FadeInDown.duration(300).delay(550)}>
           <ThemedText type="small" style={[styles.versionText, { color: theme.textSecondary }]}>
-            Version 1.0.0
+            Version 1.1.0
           </ThemedText>
         </Animated.View>
       </ScrollView>

@@ -34,6 +34,8 @@ import { SymptomCharacter } from '@/components/SymptomCharacter';
 import { HealthSummarySheet } from '@/components/HealthSummarySheet';
 import { Phase, getPhaseForDay } from '@/constants/phaseConfig';
 import { phase as phaseTokens } from '@/constants/colors';
+import { trackEvent } from '@/lib/analytics';
+import { parseDateString } from '@/utils/dateUtils';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 type ViewMode = 'symptoms' | 'bodymap';
@@ -240,7 +242,7 @@ export default function CheckInScreen() {
           if (todayLog.energy != null) setQuickLogEnergy(todayLog.energy);
         }
         if (profile?.lastPeriodStart) {
-          const start = new Date(profile.lastPeriodStart + "T12:00:00");
+          const start = parseDateString(profile.lastPeriodStart);
           const daysSince = Math.floor((now.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
           const cycleDay = (daysSince % (profile.cycleLength || 28)) + 1;
           setCurrentPhase(getPhaseForDay(cycleDay, profile.cycleLength || 28, profile.periodLength || 5));
@@ -304,6 +306,11 @@ export default function CheckInScreen() {
       const cycleData = profile ? calculateCycleDataWithLogs(profile, logs) : null;
       const phase: CyclePhase = (cycleData?.phase as CyclePhase) || 'follicular';
       const decode = generateDailyDecode({ symptoms, phase, hasPCOS: profile?.hasPCOS || false });
+      trackEvent('check_in_saved', {
+        symptom_count: symptoms.length,
+        pain_point_count: painPoints.length,
+        included_quick_log: Boolean(quickLogFlow || quickLogMood || quickLogEnergy !== null),
+      });
       navigation.navigate('DailyDecode', { decode });
       // Request notification permission after the first log — fires only once
       maybeRequestPermission().catch(() => {});

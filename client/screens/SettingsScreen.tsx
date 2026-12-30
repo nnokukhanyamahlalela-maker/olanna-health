@@ -30,11 +30,14 @@ import { useColorScheme } from "@/hooks/useColorScheme";
 
 import { storage, UserProfile } from "@/lib/storage";
 import { saveOnboardingCycleProfile } from "@/services/cycleProfileService";
+import { parseDateString } from "@/utils/dateUtils";
+import { PredictionInfo } from "@/components/PredictionInfo";
 import {
   notificationSettingsStorage,
   NotificationSettings,
   DEFAULT_NOTIFICATION_SETTINGS,
 } from "@/lib/notificationSettings";
+import { usePartnerNotificationToggle } from "@/components/PartnerNotificationConsent";
 
 // ─── Brand tokens ─────────────────────────────────────────────────────────────
 const BG       = "#FAF8F3";   // cream page background
@@ -166,12 +169,14 @@ function NotifRow({
   value,
   onToggle,
   isLast,
+  predictionInfo,
 }: {
   label: string;
   description: string;
   value: boolean;
   onToggle: (v: boolean) => void;
   isLast?: boolean;
+  predictionInfo?: boolean;
 }) {
   const dk = getDarkC(useColorScheme() === "dark");
   return (
@@ -181,7 +186,10 @@ function NotifRow({
       dk && !isLast && { borderBottomColor: dk.BORDER },
     ]}>
       <View style={notifStyles.text}>
-        <Text style={[notifStyles.label, dk && { color: dk.INK }]}>{label}</Text>
+        <View style={{ flexDirection: "row", alignItems: "center" }}>
+          <Text style={[notifStyles.label, { flexShrink: 1 }, dk && { color: dk.INK }]}>{label}</Text>
+          {predictionInfo && <PredictionInfo color={dk?.INK_MID ?? INK_MID} />}
+        </View>
         <Text style={[notifStyles.desc,  dk && { color: dk.INK_MID }]}>{description}</Text>
       </View>
       <Switch
@@ -279,7 +287,7 @@ export default function SettingsScreen() {
           setCycleLength(p.cycleLength ?? 28);
           setPeriodLength(p.periodLength ?? 5);
           if (p.lastPeriodStart) {
-            setLastPeriod(new Date(p.lastPeriodStart + "T12:00:00"));
+            setLastPeriod(parseDateString(p.lastPeriodStart));
           }
           setBirthControl(p.birthControl ?? "none");
           setHasPCOS(p.hasPCOS ?? false);
@@ -340,6 +348,8 @@ export default function SettingsScreen() {
     setNotifSettings(updated);
     await notificationSettingsStorage.save({ [key]: value });
   };
+
+  const partner = usePartnerNotificationToggle(notifSettings.partnerMode, (v) => toggleNotif("partnerMode", v));
 
   const formatDate = (d: Date) =>
     d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
@@ -506,7 +516,8 @@ export default function SettingsScreen() {
       <View style={[styles.card, dk && { backgroundColor: dk.SURFACE, borderColor: dk.BORDER }]}>
         <NotifRow
           label="Fertile window alerts"
-          description="Notified when your fertile window opens and at ovulation"
+          description="Updates for estimated fertile window and ovulation timing"
+          predictionInfo
           value={notifSettings.fertileWindow}
           onToggle={(v) => toggleNotif("fertileWindow", v)}
         />
@@ -536,11 +547,12 @@ export default function SettingsScreen() {
         />
         <NotifRow
           label="Partner notifications"
-          description="Share phase updates with your partner (requires Partner Mode)"
+          description={partner.description}
           value={notifSettings.partnerMode}
-          onToggle={(v) => toggleNotif("partnerMode", v)}
+          onToggle={partner.onToggle}
           isLast
         />
+        {partner.modal}
       </View>
 
       {/* Quick links */}

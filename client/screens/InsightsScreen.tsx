@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { PredictionInfo } from "@/components/PredictionInfo";
 import {
   View,
   StyleSheet,
@@ -178,6 +179,7 @@ export default function InsightsScreen() {
                     <ThemedText type="body" style={{ fontWeight: "600", flex: 1 }}>
                       {insight.title}
                     </ThemedText>
+                    {insight.id === "ovulation-phase-tip" && <PredictionInfo />}
                     <View style={[styles.typeBadge, { backgroundColor: "rgba(255,255,255,0.25)" }]}>
                       <ThemedText type="caption" style={{ color: theme.textSecondary }}>
                         {insight.type}

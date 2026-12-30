@@ -25,6 +25,7 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 import { ThemedText } from "@/components/ThemedText";
 import { AppGradient } from "@/components/AppGradient";
 import { GlassSurface } from "@/components/GlassSurface";
+import { PredictionInfo } from "@/components/PredictionInfo";
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import {
@@ -36,6 +37,7 @@ import {
   requestNotificationPermission,
   maybeRequestPermission,
 } from "@/lib/notificationService";
+import { usePartnerNotificationToggle } from "@/components/PartnerNotificationConsent";
 
 // ─── SettingRow (mirrors PrivacySettingsScreen pattern) ───────────────────────
 
@@ -47,9 +49,10 @@ interface SettingRowProps {
   onToggle: (v: boolean) => void;
   iconColor?: string;
   disabled?: boolean;
+  predictionInfo?: boolean;
 }
 
-function SettingRow({ icon, title, description, value, onToggle, iconColor, disabled }: SettingRowProps) {
+function SettingRow({ icon, title, description, value, onToggle, iconColor, disabled, predictionInfo }: SettingRowProps) {
   const { theme } = useTheme();
   const color = iconColor ?? theme.primary;
 
@@ -60,7 +63,10 @@ function SettingRow({ icon, title, description, value, onToggle, iconColor, disa
           <Feather name={icon} size={20} color={color} />
         </View>
         <View style={styles.settingContent}>
-          <ThemedText type="body" style={styles.settingTitle}>{title}</ThemedText>
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <ThemedText type="body" style={[styles.settingTitle, { flexShrink: 1 }]}>{title}</ThemedText>
+            {predictionInfo && <PredictionInfo />}
+          </View>
           <ThemedText type="caption" style={[styles.settingDesc, { color: theme.textSecondary }]}>
             {description}
           </ThemedText>
@@ -136,6 +142,8 @@ export default function NotificationSettingsScreen() {
     await notificationSettingsStorage.save({ [key]: value });
   };
 
+  const partner = usePartnerNotificationToggle(settings.partnerMode, (v) => toggle("partnerMode", v));
+
   const handleGrant = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     const granted = await requestNotificationPermission();
@@ -182,7 +190,8 @@ export default function NotificationSettingsScreen() {
             icon="moon"
             iconColor="#0F6E56"
             title="Cycle predictions"
-            description="Period start estimates and fertile window updates, tailored to your logged cycle."
+            description="Estimated period and fertile window dates, tailored to your logged cycle. Timing may vary."
+            predictionInfo
             value={settings.cyclePredictions ?? true}
             onToggle={(v) => toggle("cyclePredictions", v)}
             disabled={notPermitted}
@@ -230,6 +239,22 @@ export default function NotificationSettingsScreen() {
             onToggle={(v) => toggle("thresholdAlert", v)}
             disabled={notPermitted}
           />
+        </Animated.View>
+
+        {/* ── Section: Partner (needs the partner's own consent too) ── */}
+        <Animated.View entering={FadeInDown.delay(150).duration(300)}>
+          <ThemedText type="h4" style={[styles.sectionTitle, { color: theme.text }]}>
+            Partner
+          </ThemedText>
+          <SettingRow
+            icon="users"
+            iconColor="#3E8F82"
+            title="Partner notifications"
+            description={partner.description}
+            value={settings.partnerMode}
+            onToggle={partner.onToggle}
+          />
+          {partner.modal}
         </Animated.View>
 
         {/* ── Privacy note ── */}

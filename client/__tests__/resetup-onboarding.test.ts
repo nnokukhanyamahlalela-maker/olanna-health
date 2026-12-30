@@ -48,6 +48,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   buildResetupProfile,
   executeResetup,
+  resolveResetupConditions,
 } from "../lib/resetupProfile";
 import type { UserProfile } from "../lib/storage";
 
@@ -233,6 +234,39 @@ describe("buildResetupProfile — preserved fields (daily logs untouched)", () =
   it("preserves the existing birth-control choice", () => {
     expect(result.birthControl).toBe("pill");
   });
+
+  it("preserves all persisted condition IDs when re-setup does not replace them", () => {
+    const profile = buildResetupProfile({
+      existingProfile: makeExistingProfile({
+        conditionIds: ["pmos", "irregular", "ttc"],
+      }),
+      name: "Alice",
+      goals: ["track_cycle"],
+      hasPCOS: true,
+      hasEndometriosis: false,
+      generateId: () => "generated-id",
+      cycleLength: 28,
+      lastPeriodIso: "2026-08-01",
+    });
+
+    expect(profile.conditionIds).toEqual(["pmos", "irregular", "ttc"]);
+  });
+
+  it("writes the complete replacement condition ID list", () => {
+    const profile = buildResetupProfile({
+      existingProfile: makeExistingProfile({ conditionIds: ["pmos"] }),
+      name: "Alice",
+      goals: ["track_cycle"],
+      hasPCOS: false,
+      hasEndometriosis: true,
+      conditionIds: ["endo", "irregular", "ttc"],
+      generateId: () => "generated-id",
+      cycleLength: 28,
+      lastPeriodIso: "2026-08-01",
+    });
+
+    expect(profile.conditionIds).toEqual(["endo", "irregular", "ttc"]);
+  });
 });
 
 describe("buildResetupProfile — null existingProfile fallbacks", () => {
@@ -281,6 +315,112 @@ describe("buildResetupProfile — null existingProfile fallbacks", () => {
       generateId: () => "any-id",
     });
     expect(result.healthGoals).toEqual(["track_cycle"]);
+  });
+
+  it("defaults condition IDs to an empty list for an older or missing profile", () => {
+    const result = buildResetupProfile({
+      existingProfile: null,
+      name: "Alice",
+      goals: ["track_cycle"],
+      hasPCOS: false,
+      hasEndometriosis: false,
+      generateId: () => "any-id",
+      cycleLength: 28,
+      lastPeriodIso: "2026-08-01",
+    });
+
+    expect(result.conditionIds).toEqual([]);
+  });
+});
+
+describe("resolveResetupConditions — production re-setup save path", () => {
+  it("preserves every saved condition when the user completes re-setup without changing symptoms", () => {
+    const result = resolveResetupConditions({
+      existingProfile: makeExistingProfile({
+        conditionIds: ["pmos", "endo", "irregular", "ttc"],
+        hasPCOS: true,
+        hasEndometriosis: true,
+      }),
+      goals: ["manage_symptoms"],
+      symptomsEdited: false,
+      inferredHasPCOS: false,
+      inferredHasEndometriosis: false,
+    });
+
+    expect(result).toEqual({
+      conditionIds: ["irregular", "ttc", "pmos", "endo"],
+      hasPCOS: true,
+      hasEndometriosis: true,
+    });
+  });
+
+  it("migrates legacy flags when the saved profile predates conditionIds", () => {
+    const result = resolveResetupConditions({
+      existingProfile: makeExistingProfile({
+        conditionIds: undefined,
+        hasPCOS: true,
+        hasEndometriosis: true,
+      }),
+      goals: ["manage_symptoms"],
+      symptomsEdited: false,
+      inferredHasPCOS: false,
+      inferredHasEndometriosis: false,
+    });
+
+    expect(result.conditionIds).toEqual(["pmos", "endo"]);
+    expect(result.hasPCOS).toBe(true);
+    expect(result.hasEndometriosis).toBe(true);
+  });
+
+  it("replaces only inferred condition IDs after symptom answers are changed", () => {
+    const result = resolveResetupConditions({
+      existingProfile: makeExistingProfile({
+        conditionIds: ["pmos", "irregular", "ttc"],
+        hasPCOS: true,
+      }),
+      goals: ["manage_symptoms"],
+      symptomsEdited: true,
+      inferredHasPCOS: false,
+      inferredHasEndometriosis: true,
+    });
+
+    expect(result.conditionIds).toEqual(["irregular", "ttc", "endo"]);
+    expect(result.hasPCOS).toBe(false);
+    expect(result.hasEndometriosis).toBe(true);
+  });
+
+  it("clears inferred conditions but preserves other IDs when symptom management is removed", () => {
+    const result = resolveResetupConditions({
+      existingProfile: makeExistingProfile({
+        conditionIds: ["pmos", "endo", "irregular", "ttc"],
+        hasPCOS: true,
+        hasEndometriosis: true,
+      }),
+      goals: ["track_cycle"],
+      symptomsEdited: false,
+      inferredHasPCOS: true,
+      inferredHasEndometriosis: true,
+    });
+
+    expect(result.conditionIds).toEqual(["irregular", "ttc"]);
+    expect(result.hasPCOS).toBe(false);
+    expect(result.hasEndometriosis).toBe(false);
+  });
+
+  it("degrades to no selected conditions when an old profile has no field or flags", () => {
+    const result = resolveResetupConditions({
+      existingProfile: makeExistingProfile({
+        conditionIds: undefined,
+        hasPCOS: false,
+        hasEndometriosis: false,
+      }),
+      goals: ["track_cycle"],
+      symptomsEdited: false,
+      inferredHasPCOS: false,
+      inferredHasEndometriosis: false,
+    });
+
+    expect(result.conditionIds).toEqual([]);
   });
 });
 

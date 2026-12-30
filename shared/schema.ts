@@ -88,6 +88,9 @@ export const partnerLinks = pgTable("partner_links", {
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   revokedAt: timestamp("revoked_at"),
+  // Set only by the partner's own device. Lives on the link, so revoking
+  // and re-linking always starts without consent.
+  notificationConsentAt: timestamp("notification_consent_at"),
 });
 
 export const partnerSharingSettings = pgTable("partner_sharing_settings", {

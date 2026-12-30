@@ -225,8 +225,8 @@ export function getPhaseInsights(cycleDay: number, cycleLength: number = 28): He
     insights.push({
       id: 'ovulation-phase-tip',
       type: 'tip',
-      title: 'Ovulation Window',
-      description: 'Peak energy and communication. This is when fertility is highest if tracking for conception.',
+      title: 'Estimated ovulation window',
+      description: 'You may be near your fertile window. This timing is an estimate based on your cycle data.',
       icon: 'sun',
       color: '#D4A84B',
       severity: 'info',

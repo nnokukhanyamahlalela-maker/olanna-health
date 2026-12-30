@@ -32,6 +32,8 @@ import {
   FertilityWindow,
 } from "@/lib/fertilityTracking";
 import { storage } from "@/lib/storage";
+import { PredictionInfo } from "@/components/PredictionInfo";
+import { formatPredictionRange } from "@/utils/predictionCopy";
 
 type TabType = "bbt" | "mucus" | "lh" | "overview";
 
@@ -191,9 +193,12 @@ export default function FertilityTrackingScreen() {
               <Feather name="calendar" size={24} color={theme.accent} />
             </View>
             <View style={styles.windowInfo}>
-              <ThemedText type="h4">Fertile Window</ThemedText>
+              <View style={{ flexDirection: "row", alignItems: "center" }}>
+                <ThemedText type="h4" style={{ flexShrink: 1 }}>Estimated fertile window</ThemedText>
+                <PredictionInfo />
+              </View>
               <ThemedText type="small" style={{ color: theme.textSecondary }}>
-                {fertilityWindow.startDate} to {fertilityWindow.endDate}
+                {formatPredictionRange(fertilityWindow.startDate, fertilityWindow.endDate)}
               </ThemedText>
             </View>
             <View style={[styles.confidenceBadge, { backgroundColor: getConfidenceColor(fertilityWindow.confidence) + "20" }]}>
@@ -205,9 +210,10 @@ export default function FertilityTrackingScreen() {
           
           <View style={[styles.peakDay, { backgroundColor: theme.primary + "15" }]}>
             <Feather name="star" size={16} color={theme.primary} />
-            <ThemedText type="body">
-              Peak Fertility: <ThemedText type="body" style={{ fontWeight: "700" }}>{fertilityWindow.peakFertilityDate}</ThemedText>
+            <ThemedText type="body" style={{ flex: 1 }}>
+              Estimated peak fertility: <ThemedText type="body" style={{ fontWeight: "700" }}>{formatPredictionRange(fertilityWindow.peakFertilityDate)}</ThemedText>
             </ThemedText>
+            <PredictionInfo />
           </View>
 
           <View style={styles.indicatorsList}>
@@ -226,7 +232,7 @@ export default function FertilityTrackingScreen() {
         <GlassSurface style={styles.emptyCard}>
           <Feather name="calendar" size={40} color={theme.textSecondary} />
           <ThemedText type="body" style={{ textAlign: "center", marginTop: Spacing.md }}>
-            Start tracking to see your fertility window
+            Start tracking to see your estimated fertile window
           </ThemedText>
           <ThemedText type="small" style={{ color: theme.textSecondary, textAlign: "center" }}>
             Log BBT, cervical mucus, or LH tests for more accurate predictions

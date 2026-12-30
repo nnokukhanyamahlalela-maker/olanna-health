@@ -118,6 +118,8 @@ export async function requestNotificationPermission(): Promise<boolean> {
       await notificationSettingsStorage.save({ permissionRequested: true, permissionGranted: true });
       return true;
     }
+    // Persist before showing the OS dialog, including if the app closes while it is open.
+    await notificationSettingsStorage.save({ permissionRequested: true });
     const result = await Notifications.requestPermissionsAsync() as any;
     const granted: boolean = result.granted ?? (result.status === "granted");
     await notificationSettingsStorage.save({ permissionRequested: true, permissionGranted: granted });
@@ -135,14 +137,23 @@ export async function requestNotificationPermission(): Promise<boolean> {
  * Request permission only if we haven't asked yet.
  * Safe to call from both onboarding and the first check-in save.
  */
-export async function maybeRequestPermission(): Promise<void> {
-  try {
-    const settings = await notificationSettingsStorage.get();
-    if (settings.permissionRequested) return;
-    await requestNotificationPermission();
-  } catch (e) {
-    console.error("[NotificationService] maybeRequestPermission error:", e);
-  }
+let automaticPermissionRequest: Promise<void> | null = null;
+
+export function maybeRequestPermission(): Promise<void> {
+  // Both entry points can run before the first storage read has resolved.
+  if (automaticPermissionRequest) return automaticPermissionRequest;
+  automaticPermissionRequest = (async () => {
+    try {
+      const settings = await notificationSettingsStorage.get();
+      if (settings.permissionRequested) return;
+      await requestNotificationPermission();
+    } catch (e) {
+      console.error("[NotificationService] maybeRequestPermission error:", e);
+    }
+  })().finally(() => {
+    automaticPermissionRequest = null;
+  });
+  return automaticPermissionRequest;
 }
 
 // ─── Scheduling helpers ───────────────────────────────────────────────────────

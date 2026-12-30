@@ -9,6 +9,7 @@ import React from "react";
 import { View, StyleSheet } from "react-native";
 
 import { ThemedText } from "@/components/ThemedText";
+import { PredictionInfo } from "@/components/PredictionInfo";
 import { Phase, phaseConfig } from "@/constants/phaseConfig";
 import { Spacing } from "@/constants/spacing";
 
@@ -55,7 +56,7 @@ const phaseContent: Record<PhaseId, PhaseContent> = {
     whatsHappening: [
       "An egg is released from the ovary",
       "Oestrogen peaks, then drops",
-      "This is your fertile window",
+      "This may be your estimated fertile window",
     ],
     youMightNotice: [
       "Peak energy and confidence",
@@ -117,6 +118,7 @@ export function PhaseExplainerCard({ phaseId }: PhaseExplainerCardProps) {
               <View key={index} style={styles.bulletRow}>
                 <View style={[styles.bullet, { backgroundColor: config.accentColor }]} />
                 <ThemedText style={styles.bulletText}>{item}</ThemedText>
+                {phaseId === "ovulatory" && index === 2 && <PredictionInfo color={config.labelColor} />}
               </View>
             ))}
           </View>

@@ -20,6 +20,7 @@ import {
 } from "@/lib/lannaNudgeStorage";
 import { fireThresholdPatternAlert } from "@/lib/notificationScheduler";
 import type { ConditionId } from "@/data/lannaContent";
+import { parseDateString } from "@/utils/dateUtils";
 
 export interface ActiveNudge {
   pattern: DetectedPattern;
@@ -196,14 +197,14 @@ function buildCycleDataFromLogs(
   const cycleLength = profile.cycleLength || 28;
   const periodLength = profile.periodLength || 5;
 
-  const nextPeriodDate = new Date(lastPeriodStart + "T12:00:00");
+  const nextPeriodDate = parseDateString(lastPeriodStart);
   nextPeriodDate.setDate(nextPeriodDate.getDate() + cycleLength);
 
-  const ovulationDate = new Date(lastPeriodStart + "T12:00:00");
+  const ovulationDate = parseDateString(lastPeriodStart);
   ovulationDate.setDate(ovulationDate.getDate() + Math.round(cycleLength * 0.45));
 
   const now = new Date();
-  const lastStart = new Date(lastPeriodStart + "T12:00:00");
+  const lastStart = parseDateString(lastPeriodStart);
   const daysSince = Math.max(
     1,
     Math.floor((now.getTime() - lastStart.getTime()) / (1000 * 60 * 60 * 24))

@@ -9,6 +9,8 @@ import {
 } from "@/utils/cycleUtils";
 import type { CyclePrediction, CycleProfile } from "@/types/cycle";
 import { toInternalPhase } from "@/types/cycle";
+import { parseDateString } from "@/utils/dateUtils";
+import { DASHBOARD_INSIGHTS_EXPANDED_KEY } from "./insightPreferences";
 
 const STORAGE_KEYS = {
   USER_PROFILE: "@olanna_user_profile",
@@ -18,6 +20,7 @@ const STORAGE_KEYS = {
   SCREENINGS: "@olanna_screenings",
   ONBOARDING_COMPLETE: "@olanna_onboarding_complete",
   PREFERENCES: "@olanna_preferences",
+  DASHBOARD_INSIGHTS: DASHBOARD_INSIGHTS_EXPANDED_KEY,
 };
 
 export interface UserProfile {
@@ -28,6 +31,7 @@ export interface UserProfile {
   periodLength: number;
   lastPeriodStart: string;
   healthGoals: string[];
+  conditionIds?: string[];
   hasPCOS: boolean;
   hasEndometriosis: boolean;
   birthControl?: string; // e.g. "none" | "pill" | "iud-hormonal" | "iud-copper" | "implant" | "injection" | "ring" | "patch" | "condom" | "other"
@@ -172,7 +176,7 @@ export const storage = {
 };
 
 export function calculateCycleData(profile: UserProfile): CycleData {
-  const lastPeriodStart = new Date(profile.lastPeriodStart + "T12:00:00");
+  const lastPeriodStart = parseDateString(profile.lastPeriodStart);
   const today = new Date();
   const daysSinceLastPeriod = Math.floor(
     (today.getTime() - lastPeriodStart.getTime()) / (1000 * 60 * 60 * 24)
@@ -278,8 +282,8 @@ export function detectPeriodStart(
   if (logsWithFlow.length === 0) return true;
 
   const mostRecentFlowDate = logsWithFlow[0].date;
-  const recent = new Date(mostRecentFlowDate + "T12:00:00");
-  const current_ = new Date(dateKey + "T12:00:00");
+  const recent = parseDateString(mostRecentFlowDate);
+  const current_ = parseDateString(dateKey);
   const gapDays = Math.round(
     (current_.getTime() - recent.getTime()) / (1000 * 60 * 60 * 24)
   );

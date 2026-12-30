@@ -21,11 +21,15 @@ import { GlassSurface } from "@/components/GlassSurface";
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius, Fonts } from "@/constants/theme";
 import { storage } from "@/lib/storage";
+import { parseDateString } from "@/utils/dateUtils";
+import { PredictionInfo } from "@/components/PredictionInfo";
+import { estimatedCountdown, formatPredictionRange, PREDICTION_NOTE } from "@/utils/predictionCopy";
 
 const BRAND_PINK = "#F6A9D2";
 
 interface CalculationResult {
   nextPeriod: Date;
+  nextPeriodEnd: Date;
   ovulationDate: Date;
   fertileWindowStart: Date;
   fertileWindowEnd: Date;
@@ -45,6 +49,10 @@ function formatDate(date: Date): string {
     month: "short",
     day: "numeric",
   });
+}
+
+function dateKey(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
 function getDaysUntil(date: Date): number {
@@ -72,7 +80,7 @@ export default function CycleCalculatorScreen() {
       const loadProfile = async () => {
         const profile = await storage.getUserProfile();
         if (profile) {
-          setLastPeriodDate(new Date(profile.lastPeriodStart + "T12:00:00"));
+          setLastPeriodDate(parseDateString(profile.lastPeriodStart));
           setCycleLength(String(profile.cycleLength));
           setPeriodLength(String(profile.periodLength));
         }
@@ -92,6 +100,7 @@ export default function CycleCalculatorScreen() {
 
     setResult({
       nextPeriod,
+      nextPeriodEnd: addDays(nextPeriod, Math.max(1, parseInt(periodLength) || 5) - 1),
       ovulationDate,
       fertileWindowStart,
       fertileWindowEnd,
@@ -125,7 +134,7 @@ export default function CycleCalculatorScreen() {
             Cycle Calculator
           </ThemedText>
           <ThemedText type="body" style={[styles.subtitle, { color: theme.textSecondary }]}>
-            Predict your next period and fertile window based on your cycle
+            Estimate your next period and fertile window based on your cycle
           </ThemedText>
         </View>
 
@@ -208,23 +217,25 @@ export default function CycleCalculatorScreen() {
 
         {result ? (
           <View style={styles.resultsSection}>
-            <ThemedText type="h3" style={styles.resultsTitle}>Your Predictions</ThemedText>
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <ThemedText type="h3" style={styles.resultsTitle}>Your Estimates</ThemedText>
+              <PredictionInfo />
+            </View>
             
             <GlassSurface style={styles.resultCard}>
               <View style={styles.resultIcon}>
                 <Lotus phase="menstrual" size={36} color={BRAND_PINK} />
               </View>
               <View style={styles.resultContent}>
-                <ThemedText type="caption" style={{ color: theme.textSecondary }}>
-                  Next Period
-                </ThemedText>
-                <ThemedText type="h3">{formatDate(result.nextPeriod)}</ThemedText>
+                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                  <ThemedText type="caption" style={{ color: theme.textSecondary, flexShrink: 1 }}>
+                    Estimated next period
+                  </ThemedText>
+                  <PredictionInfo />
+                </View>
+                <ThemedText type="h3">{formatPredictionRange(dateKey(result.nextPeriod), dateKey(result.nextPeriodEnd))}</ThemedText>
                 <ThemedText type="small" style={{ color: theme.textSecondary }}>
-                  {result.daysUntilPeriod > 0
-                    ? `In ${result.daysUntilPeriod} days`
-                    : result.daysUntilPeriod === 0
-                    ? "Today"
-                    : "Passed"}
+                  {estimatedCountdown(result.daysUntilPeriod)}
                 </ThemedText>
               </View>
             </GlassSurface>
@@ -234,16 +245,19 @@ export default function CycleCalculatorScreen() {
                 <Lotus phase="ovulation" size={36} color="#C9A24D" />
               </View>
               <View style={styles.resultContent}>
-                <ThemedText type="caption" style={{ color: theme.textSecondary }}>
-                  Ovulation Day
-                </ThemedText>
-                <ThemedText type="h3">{formatDate(result.ovulationDate)}</ThemedText>
+                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                  <ThemedText type="caption" style={{ color: theme.textSecondary, flexShrink: 1 }}>
+                    Estimated ovulation
+                  </ThemedText>
+                  <PredictionInfo />
+                </View>
+                <ThemedText type="h3">{formatPredictionRange(dateKey(result.ovulationDate))}</ThemedText>
                 <ThemedText type="small" style={{ color: theme.textSecondary }}>
-                  {result.daysUntilOvulation > 0
-                    ? `In ${result.daysUntilOvulation} days`
+                  {result.daysUntilOvulation < 0
+                    ? "The estimated date has passed"
                     : result.daysUntilOvulation === 0
-                    ? "Today"
-                    : "Passed"}
+                    ? "May occur around today"
+                    : `May occur in about ${result.daysUntilOvulation} days`}
                 </ThemedText>
               </View>
             </GlassSurface>
@@ -253,14 +267,17 @@ export default function CycleCalculatorScreen() {
                 <Lotus phase="follicular" size={36} color="#A8BFA5" />
               </View>
               <View style={styles.resultContent}>
-                <ThemedText type="caption" style={{ color: theme.textSecondary }}>
-                  Fertile Window
-                </ThemedText>
+                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                  <ThemedText type="caption" style={{ color: theme.textSecondary, flexShrink: 1 }}>
+                    Estimated fertile window
+                  </ThemedText>
+                  <PredictionInfo />
+                </View>
                 <ThemedText type="h3">
-                  {formatDate(result.fertileWindowStart)} - {formatDate(result.fertileWindowEnd)}
+                  {formatPredictionRange(dateKey(result.fertileWindowStart), dateKey(result.fertileWindowEnd))}
                 </ThemedText>
                 <ThemedText type="small" style={{ color: theme.textSecondary }}>
-                  6 days of peak fertility
+                  Timing may vary from cycle to cycle
                 </ThemedText>
               </View>
             </GlassSurface>
@@ -268,8 +285,7 @@ export default function CycleCalculatorScreen() {
             <GlassSurface style={styles.infoBox}>
               <Feather name="info" size={18} color={theme.textSecondary} />
               <ThemedText type="small" style={{ color: theme.textSecondary, flex: 1 }}>
-                These predictions are based on the calendar method and assume regular cycles. 
-                For more accurate tracking, log your symptoms daily.
+                {PREDICTION_NOTE}
               </ThemedText>
             </GlassSurface>
           </View>

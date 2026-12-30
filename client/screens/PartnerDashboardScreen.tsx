@@ -11,6 +11,7 @@ import { ThemedText } from "@/components/ThemedText";
 import { AppGradient } from "@/components/AppGradient";
 import { GlassSurface } from "@/components/GlassSurface";
 import { PartnerDashboardContent } from "@/components/PartnerDashboardContent";
+import { PartnerNotificationConsentCard } from "@/components/PartnerNotificationConsent";
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import { getApiUrl } from "@/lib/query-client";
@@ -109,6 +110,28 @@ export default function PartnerDashboardScreen({ route }: Props) {
       setError("Failed to accept invite");
     } finally {
       setAccepting(false);
+    }
+  };
+
+  const handleNotificationConsent = async (consent: boolean) => {
+    try {
+      const token = await getPartnerToken();
+      if (!token) return;
+      const res = await fetch(new URL("/api/partner/notification-consent", getApiUrl()), {
+        method: "PUT",
+        headers: { "x-partner-token": token, "Content-Type": "application/json" },
+        body: JSON.stringify({ consent }),
+      });
+      if (res.ok) {
+        setData((prev: any) => ({ ...prev, notificationConsent: consent }));
+      } else if (res.status === 403) {
+        setRevoked(true);
+        setData(null);
+      } else {
+        Alert.alert("Error", "Could not save your choice. Please try again.");
+      }
+    } catch {
+      Alert.alert("Error", "Could not save your choice. Please check your connection.");
     }
   };
 
@@ -215,7 +238,15 @@ export default function PartnerDashboardScreen({ route }: Props) {
           </View>
         ) : null}
 
-        {linked && !revoked && data ? <PartnerDashboardContent data={data} /> : null}
+        {linked && !revoked && data ? (
+          <>
+            <PartnerDashboardContent data={data} />
+            <PartnerNotificationConsentCard
+              consented={data.notificationConsent === true}
+              onChange={handleNotificationConsent}
+            />
+          </>
+        ) : null}
       </ScrollView>
     </AppGradient>
   );

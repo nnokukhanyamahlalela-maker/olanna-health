@@ -12,6 +12,7 @@ import { DailyLog, UserProfile } from "./storage";
 import { SymptomLog, DailyCheckIn } from "./symptomSchema";
 import { getPhaseForDay } from "@/constants/phaseConfig";
 import type { Phase } from "@/constants/phaseConfig";
+import { parseDateString } from "@/utils/dateUtils";
 
 export interface SymptomFreq {
   id: string;
@@ -96,7 +97,7 @@ function toISO(d: Date): string {
 
 function formatDisplay(dateStr: string): string {
   // dateStr is YYYY-MM-DD
-  const d = new Date(dateStr + "T12:00:00");
+  const d = parseDateString(dateStr);
   return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 }
 
@@ -141,8 +142,8 @@ export function buildHealthSummary(
   let cycleCount = 0;
   if (dateRange) {
     const days = Math.round(
-      (new Date(dateRange.end + "T12:00:00").getTime() -
-        new Date(dateRange.start + "T12:00:00").getTime()) /
+      (parseDateString(dateRange.end).getTime() -
+        parseDateString(dateRange.start).getTime()) /
         (1000 * 60 * 60 * 24)
     );
     cycleCount = Math.max(1, Math.floor(days / cycleLength));

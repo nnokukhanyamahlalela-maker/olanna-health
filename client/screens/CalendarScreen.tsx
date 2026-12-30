@@ -25,11 +25,15 @@ import {
   detectLatePhase,
 } from "@/utils/cycleUtils";
 import { PeriodLogSheet } from "@/components/PeriodLogSheet";
+import { parseDateString } from "@/utils/dateUtils";
+import { buildCalendarCells, getCalendarCellSize } from "@/utils/calendarGrid";
+import { PredictionInfo } from "@/components/PredictionInfo";
+import { formatPredictionRange } from "@/utils/predictionCopy";
 
 const SCREEN_WIDTH = Dimensions.get("window").width;
 const H_PAD = 20;
 const DAY_GAP = 4;
-const DAY_SIZE = Math.floor((SCREEN_WIDTH - H_PAD * 2 - DAY_GAP * 6) / 7);
+const DAY_SIZE = getCalendarCellSize(SCREEN_WIDTH, H_PAD, DAY_GAP);
 
 const MONTHS = [
   "January","February","March","April","May","June",
@@ -64,14 +68,6 @@ function formatDateKey(date: Date): string {
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
-}
-
-function getDaysInMonth(year: number, month: number): number {
-  return new Date(year, month + 1, 0).getDate();
-}
-
-function getFirstDayOfMonth(year: number, month: number): number {
-  return new Date(year, month, 1).getDay();
 }
 
 function toCycleProfile(p: UserProfile): CycleProfile {
@@ -151,7 +147,7 @@ export default function CalendarScreen() {
     if (!selectedDate || !profile) return null;
     const cp = toCycleProfile(profile);
     const effectiveStart = getEffectiveLastPeriodStart(cp, dailyLogs);
-    const date = new Date(selectedDate + "T12:00:00");
+    const date = parseDateString(selectedDate);
     const dayInCycle = computeCycleDay(date, effectiveStart, profile.cycleLength);
     if (dayInCycle <= 0) return null;
 
@@ -161,8 +157,29 @@ export default function CalendarScreen() {
 
     const marker = calendarMarkers.find((m) => m.dateKey === selectedDate);
     const phase = marker?.phase ?? "Follicular";
+    const markerIndex = calendarMarkers.findIndex((m) => m.dateKey === selectedDate);
+    let first = markerIndex;
+    let last = markerIndex;
+    // Show only the estimated phase span in this month; logged flow stays factual.
+    const sameEstimate = (index: number) => {
+      const candidate = calendarMarkers[index];
+      return candidate && candidate.phase === phase && !candidate.hasFlowLog;
+    };
+    while (first > 0 && sameEstimate(first - 1)) first--;
+    while (last < calendarMarkers.length - 1 && sameEstimate(last + 1)) last++;
+    const estimateRange = marker && !marker.hasFlowLog
+      ? formatPredictionRange(
+          marker.isOvulation ? marker.dateKey : calendarMarkers[first].dateKey,
+          marker.isOvulation ? marker.dateKey : calendarMarkers[last].dateKey,
+        )
+      : null;
 
-    return { dayInCycle, cycleLength: profile.cycleLength, phase: phase as CyclePhase, isLate };
+    return {
+      dayInCycle, cycleLength: profile.cycleLength, phase: phase as CyclePhase, isLate,
+      hasFlowLog: marker?.hasFlowLog ?? false,
+      isOvulation: marker?.isOvulation ?? false,
+      estimateRange,
+    };
   }, [selectedDate, profile, dailyLogs, calendarMarkers]);
 
   const navigateMonth = (delta: number) => {
@@ -174,12 +191,7 @@ export default function CalendarScreen() {
     setViewYear(y);
   };
 
-  const daysInMonth = getDaysInMonth(viewYear, viewMonth);
-  const firstDay = getFirstDayOfMonth(viewYear, viewMonth);
-
-  const cells: (number | null)[] = [];
-  for (let i = 0; i < firstDay; i++) cells.push(null);
-  for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+  const cells = buildCalendarCells(viewYear, viewMonth);
 
   const selectedInternalPhase = selectedDayInfo
     ? phaseToInternal(selectedDayInfo.phase)
@@ -257,6 +269,10 @@ export default function CalendarScreen() {
         </View>
 
         {/* Legend */}
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center" }}>
+          <Text style={[styles.legendLabel, { flexShrink: 1, textAlign: "center" }]}>Estimated phases · logged periods stay on their dates</Text>
+          <PredictionInfo color={TEXT_SOFT} />
+        </View>
         <View style={styles.legendRow}>
           {LEGEND.map((p) => (
             <View key={p.label} style={styles.legendItem}>
@@ -274,15 +290,29 @@ export default function CalendarScreen() {
             </View>
             <View style={styles.selectedCardRight}>
               <Text style={styles.selectedDateLabel}>
-                {new Date(selectedDate + "T12:00:00").toLocaleDateString("en-GB", {
+                {parseDateString(selectedDate).toLocaleDateString("en-GB", {
                   weekday: "long",
                   day: "numeric",
                   month: "long",
                 })}
               </Text>
-              <Text style={[styles.selectedPhaseLabel, { color: selectedPhaseColor }]}>
-                {phaseDisplayName(selectedDayInfo.phase)} phase
-              </Text>
+              <View style={{ flexDirection: "row", alignItems: "center" }}>
+                <Text style={[styles.selectedPhaseLabel, { color: selectedPhaseColor, flexShrink: 1 }]}>
+                  {selectedDayInfo.hasFlowLog
+                    ? "Logged period"
+                    : selectedDayInfo.isOvulation
+                    ? "Estimated ovulation"
+                    : selectedDayInfo.phase === "Menstrual"
+                    ? "Estimated period"
+                    : `Estimated ${phaseDisplayName(selectedDayInfo.phase).toLowerCase()} phase`}
+                </Text>
+                {!selectedDayInfo.hasFlowLog && <PredictionInfo color={selectedPhaseColor} />}
+              </View>
+              {selectedDayInfo.estimateRange && (
+                <Text style={styles.selectedCycleDay}>
+                  {selectedDayInfo.isOvulation ? "" : "Estimated days this month: "}{selectedDayInfo.estimateRange}
+                </Text>
+              )}
               <Text style={styles.selectedCycleDay}>
                 Cycle day {selectedDayInfo.dayInCycle} of {selectedDayInfo.cycleLength}
               </Text>

@@ -11,6 +11,7 @@
  * or if the call fails.
  */
 
+import { parseDateString } from "@/utils/dateUtils";
 import React, { useState, useEffect, useCallback } from "react";
 import {
   View,
@@ -37,6 +38,7 @@ import {
   HealthSummary,
 } from "@/lib/buildHealthSummary";
 import { getApiUrl } from "@/lib/query-client";
+import { trackEvent } from "@/lib/analytics";
 
 // ─── Colours ─────────────────────────────────────────────────────────────────
 const PINK = "#D85A30";
@@ -137,6 +139,7 @@ export function HealthSummarySheet({ visible, onDismiss }: Props) {
 
   useEffect(() => {
     if (visible) {
+      trackEvent("health_summary_opened");
       setCopied(false);
       setIncludeNotes(false);
       setAiNarrative(null);
@@ -172,6 +175,7 @@ export function HealthSummarySheet({ visible, onDismiss }: Props) {
   const handleCopy = async () => {
     if (!shareText) return;
     await Clipboard.setStringAsync(shareText);
+    trackEvent("health_summary_copied", { include_notes: includeNotes });
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
   };
@@ -184,6 +188,7 @@ export function HealthSummarySheet({ visible, onDismiss }: Props) {
           ? { message: shareText }
           : { message: shareText, title: "My Olanna Health Summary" }
       );
+      trackEvent("health_summary_shared", { include_notes: includeNotes });
     } catch {}
   };
 
@@ -220,6 +225,7 @@ export function HealthSummarySheet({ visible, onDismiss }: Props) {
       if (json.narrative) {
         setAiNarrative(json.narrative);
         setAiNarrativeIncludedNotes(includeNotes);
+        trackEvent("health_summary_ai_enhanced", { include_notes: includeNotes });
       } else {
         setAiError("AI returned an empty response. Your templated summary is ready to share.");
       }
@@ -232,7 +238,7 @@ export function HealthSummarySheet({ visible, onDismiss }: Props) {
   };
 
   function formatDate(dateStr: string) {
-    const d = new Date(dateStr + "T12:00:00");
+    const d = parseDateString(dateStr);
     return d.toLocaleDateString("en-GB", {
       day: "numeric",
       month: "short",

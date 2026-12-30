@@ -9,6 +9,7 @@
  */
 
 import type { DailyLog } from "@/lib/storage";
+import { parseDateString } from "@/utils/dateUtils";
 
 /**
  * Returns the ISO date of the most recent consecutive high-severity pain day
@@ -38,8 +39,8 @@ export function detectConsecutiveHighPain(logs: DailyLog[]): string | null {
   // active streak — return null immediately rather than scanning further back.
   let streak = 1;
   for (let i = 1; i < painDates.length; i++) {
-    const newer = new Date(painDates[i - 1] + "T12:00:00");
-    const older = new Date(painDates[i] + "T12:00:00");
+    const newer = parseDateString(painDates[i - 1]);
+    const older = parseDateString(painDates[i]);
     const daysDiff = Math.round(
       (newer.getTime() - older.getTime()) / (1000 * 60 * 60 * 24)
     );

@@ -5,6 +5,8 @@ import { PeriodWheel } from "./PeriodWheel";
 import { ThemedText } from "./ThemedText";
 import { Spacing, BorderRadius, Fonts } from "@/constants/theme";
 import { CycleData } from "@/lib/storage";
+import { parseDateString } from "@/utils/dateUtils";
+import { formatPredictionRange } from "@/utils/predictionCopy";
 
 const DUSTY_ROSE = "#D4A99A";
 
@@ -18,6 +20,9 @@ export function LotusWheel({ cycleData, showReminders, onLogPeriod }: LotusWheel
   const daysUntilPeriod = cycleData.cycleLength - cycleData.currentDay + 1;
   const fertileWindow = cycleData.phase === "ovulation" || 
     (cycleData.currentDay >= 10 && cycleData.currentDay <= 16);
+  const periodEnd = parseDateString(cycleData.nextPeriodStart);
+  periodEnd.setDate(periodEnd.getDate() + cycleData.periodLength - 1);
+  const periodEndKey = `${periodEnd.getFullYear()}-${String(periodEnd.getMonth() + 1).padStart(2, "0")}-${String(periodEnd.getDate()).padStart(2, "0")}`;
 
   return (
     <View style={styles.container}>
@@ -26,6 +31,7 @@ export function LotusWheel({ cycleData, showReminders, onLogPeriod }: LotusWheel
         cycleLength={cycleData.cycleLength}
         phase={cycleData.phase}
         daysUntilPeriod={daysUntilPeriod > 0 ? daysUntilPeriod : cycleData.cycleLength}
+        periodRange={formatPredictionRange(cycleData.nextPeriodStart, periodEndKey)}
         fertileWindow={fertileWindow}
       />
 

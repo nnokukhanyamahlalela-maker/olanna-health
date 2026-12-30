@@ -26,6 +26,7 @@ import Svg, { Circle, Path, Ellipse, Polygon, Rect } from "react-native-svg";
 import { storage, DailyLog } from "@/lib/storage";
 import { generateId } from "@/lib/storage";
 import { localDateString } from "@/lib/quickLogHelpers";
+import { trackEvent } from "@/lib/analytics";
 
 // ─── Domain types ─────────────────────────────────────────────────────────────
 
@@ -386,6 +387,7 @@ export function QuickLogSheet({ visible, domain, onDismiss, onSaved, prefill }: 
       // re-renders or the user dismisses early and triggers another code path.
       if (savedLog && !onSavedFiredRef.current) {
         onSavedFiredRef.current = true;
+        trackEvent("quick_log_saved", { category: domain });
         onSaved?.(domain, savedLog);
       }
       // Store the timer so handleDismiss can cancel it during the animation window.

@@ -19,6 +19,7 @@
 
 import { DailyLog } from "@/lib/storage";
 import type { QuickLogDomain } from "@/components/QuickLogSheet";
+import { parseDateString } from "@/utils/dateUtils";
 
 // Symptom IDs that indicate high pain in the quick-log pain domain
 const HIGH_PAIN_SYMPTOMS = ["deep-pelvic-pain", "pelvic-heaviness"];
@@ -31,7 +32,7 @@ function todayKey(): string {
 }
 
 function prevDayKey(base: string, offsetDays: number): string {
-  const d = new Date(base + "T12:00:00");
+  const d = parseDateString(base);
   d.setDate(d.getDate() - offsetDays);
   return d.toISOString().split("T")[0];
 }

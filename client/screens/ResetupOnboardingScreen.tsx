@@ -30,7 +30,11 @@ import { LannaMascot } from "@/components/LannaMascot";
 import { storage, UserProfile, generateId } from "@/lib/storage";
 import { saveOnboardingCycleProfile } from "@/services/cycleProfileService";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
-import { buildResetupProfile, executeResetup } from "@/lib/resetupProfile";
+import {
+  buildResetupProfile,
+  executeResetup,
+  resolveResetupConditions,
+} from "@/lib/resetupProfile";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -599,6 +603,7 @@ export default function ResetupOnboardingScreen() {
   const [step, setStep] = useState<ResetupStep>("name");
   const [name, setName] = useState("");
   const [goals,          setGoals]          = useState<string[]>([]);
+  const [symptomsEdited, setSymptomsEdited] = useState(false);
   const [symptomAnswers, setSymptomAnswers] = useState<SymptomAnswers>({});
   const [cycleLength,    setCycleLength]    = useState(28);
   const [initialLastPeriodDate, setInitialLastPeriodDate] = useState(new Date());
@@ -612,7 +617,11 @@ export default function ResetupOnboardingScreen() {
         setCycleLength(profile.cycleLength || 28);
         // Pre-fill goals from saved healthGoals, or derive from flags if goals not set
         if (profile.healthGoals && profile.healthGoals.length > 0) {
-          setGoals(profile.healthGoals.filter((goal) => goal !== "ttc"));
+          setGoals(
+            profile.hasPCOS || profile.hasEndometriosis
+              ? Array.from(new Set([...profile.healthGoals, "manage_symptoms"]))
+              : profile.healthGoals
+          );
         } else {
           const derived: string[] = ["track_cycle"];
           if (profile.hasPCOS || profile.hasEndometriosis) derived.push("manage_symptoms");
@@ -638,7 +647,15 @@ export default function ResetupOnboardingScreen() {
     try {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       // Infer internal flags from symptom answers — not shown to user as condition names
-      const { hasEndometriosis, hasPCOS } = inferFlags(goals, symptomAnswers);
+      const inferred = inferFlags(goals, symptomAnswers);
+      const { hasEndometriosis, hasPCOS, conditionIds } =
+        resolveResetupConditions({
+          existingProfile,
+          goals,
+          symptomsEdited,
+          inferredHasPCOS: inferred.hasPCOS,
+          inferredHasEndometriosis: inferred.hasEndometriosis,
+        });
 
       const updatedProfile = buildResetupProfile({
         existingProfile,
@@ -648,6 +665,7 @@ export default function ResetupOnboardingScreen() {
         lastPeriodIso,
         hasPCOS,
         hasEndometriosis,
+        conditionIds,
         generateId,
       });
       await executeResetup({
@@ -705,7 +723,10 @@ export default function ResetupOnboardingScreen() {
         return (
           <SymptomQuestionnaireStep
             answers={symptomAnswers}
-            onChange={(updates) => setSymptomAnswers((prev) => ({ ...prev, ...updates }))}
+            onChange={(updates) => {
+              setSymptomsEdited(true);
+              setSymptomAnswers((prev) => ({ ...prev, ...updates }));
+            }}
             onNext={() => setStep("cyclelength")}
             onBack={() => setStep("goals")}
           />

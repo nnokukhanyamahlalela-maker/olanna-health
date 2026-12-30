@@ -5,6 +5,7 @@ import Svg, { Path, Circle, Line, G, Text as SvgText } from "react-native-svg";
 import { Lotus, CyclePhase } from "./Lotus";
 import { ThemedText } from "./ThemedText";
 import { Spacing, BorderRadius, Fonts } from "@/constants/theme";
+import { PredictionInfo } from "./PredictionInfo";
 
 const { width: screenWidth } = Dimensions.get("window");
 const WHEEL_SIZE = Math.min(screenWidth - 48, 300);
@@ -17,6 +18,7 @@ interface PeriodWheelProps {
   cycleLength: number;
   phase: CyclePhase;
   daysUntilPeriod: number;
+  periodRange?: string;
   fertileWindow?: boolean;
 }
 
@@ -92,6 +94,7 @@ export function PeriodWheel({
   cycleLength,
   phase,
   daysUntilPeriod,
+  periodRange,
   fertileWindow = false,
 }: PeriodWheelProps) {
   const cx = WHEEL_SIZE / 2;
@@ -148,10 +151,13 @@ export function PeriodWheel({
 
       <View style={styles.infoContainer}>
         <ThemedText style={styles.dayText}>Day {currentDay}</ThemedText>
-        <ThemedText style={styles.phaseText}>{phaseLabel}</ThemedText>
-        <ThemedText style={styles.periodText}>
-          Next period in {daysUntilPeriod} days
-        </ThemedText>
+        <ThemedText style={styles.phaseText}>Estimated {phaseLabel.toLowerCase()}</ThemedText>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center" }}>
+          <ThemedText style={[styles.periodText, { flexShrink: 1 }]}>
+            {periodRange ? `Estimated next period: ${periodRange}` : `Estimated next period in about ${daysUntilPeriod} days`}
+          </ThemedText>
+          <PredictionInfo color="#888888" />
+        </View>
       </View>
     </View>
   );

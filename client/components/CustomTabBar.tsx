@@ -15,6 +15,7 @@ import { useLotusCycle } from "@/hooks/useLotusCycle";
 import { phase as phaseTokens, neutral } from "@/constants/colors";
 import { Phase } from "@/constants/phaseConfig";
 import { storage } from "@/lib/storage";
+import { parseDateString } from "@/utils/dateUtils";
 import { useFocusEffect } from "@react-navigation/native";
 
 export const TAB_BAR_HEIGHT = 76;
@@ -274,7 +275,7 @@ function useCurrentPhaseColor() {
         if (!profile) return;
         // Quick phase estimate from last period start
         if (profile.lastPeriodStart) {
-          const start = new Date(profile.lastPeriodStart + "T12:00:00");
+          const start = parseDateString(profile.lastPeriodStart);
           const now = new Date();
           const daysSince = Math.floor((now.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
           const cycleDay = (daysSince % (profile.cycleLength || 28)) + 1;

@@ -17,6 +17,7 @@ import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import { storage, UserProfile } from "@/lib/storage";
 import { saveOnboardingCycleProfile } from "@/services/cycleProfileService";
+import { parseDateString } from "@/utils/dateUtils";
 
 const healthGoals = [
   { id: "track_period", label: "Track my period" },
@@ -54,16 +55,16 @@ export default function EditProfileScreen() {
     if (profile) {
       setOriginalProfile(profile);
       setName(profile.name);
-      setDateOfBirth(new Date(profile.dateOfBirth + "T12:00:00"));
+      setDateOfBirth(parseDateString(profile.dateOfBirth));
       setCycleLength(profile.cycleLength.toString());
       setPeriodLength(profile.periodLength.toString());
       // Guard against an empty lastPeriodStart (users who skipped the period
-      // step during onboarding). Parsing "" + "T12:00:00" produces Invalid
+      // step during onboarding). parseDateString("") produces Invalid
       // Date, which the DateTimePicker renders incorrectly and handleSave
       // would persist as "NaN-NaN-NaN". Fall back to today so the picker
       // shows a sensible default the user can adjust.
       if (profile.lastPeriodStart) {
-        setLastPeriodStart(new Date(profile.lastPeriodStart + "T12:00:00"));
+        setLastPeriodStart(parseDateString(profile.lastPeriodStart));
       }
       setSelectedGoals(profile.healthGoals);
     }

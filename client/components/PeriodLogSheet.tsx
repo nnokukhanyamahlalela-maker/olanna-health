@@ -28,6 +28,8 @@ import {
 import { getEffectiveLastPeriodStart } from "@/utils/cycleUtils";
 import type { CycleProfile } from "@/types/cycle";
 import type { UserProfile } from "@/lib/storage";
+import { trackEvent } from "@/lib/analytics";
+import { parseDateString } from "@/utils/dateUtils";
 
 function profileToCycleProfile(p: UserProfile): CycleProfile {
   return {
@@ -67,7 +69,7 @@ const MOOD_OPTIONS = [
 ];
 
 function formatDisplayDate(dateKey: string): string {
-  const d = new Date(dateKey + "T12:00:00");
+  const d = parseDateString(dateKey);
   const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   const months = [
     "January", "February", "March", "April", "May", "June",
@@ -130,6 +132,7 @@ export function PeriodLogSheet({
         }
       }
       onDelete ? onDelete() : onSave();
+      trackEvent("period_log_deleted", { had_flow: Boolean(existingLog?.flow) });
     } catch (err) {
       console.error("[PeriodLog] Delete error:", err);
     } finally {
@@ -202,6 +205,12 @@ export function PeriodLogSheet({
       }
 
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      trackEvent("period_log_saved", {
+        action: isEditing ? "updated" : "created",
+        has_flow: Boolean(flow),
+        has_mood: Boolean(mood),
+        has_notes: Boolean(notes.trim()),
+      });
       onSave();
     } catch (err) {
       console.error("Failed to save period log:", err);
